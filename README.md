@@ -6,7 +6,7 @@ You are a goat-headed ninja (a goat's head on a human body), armed with shuriken
 
 ## Play
 
-**Play online: <https://datnguye.github.io/goat-run/>** (no install, the goat is already stretching).
+**Play online: <https://goatrun.datnguye.me/>** (no install, the goat is already stretching).
 
 Or open `index.html` in Chrome, Safari or Firefox (double-clicking works). There is nothing to install or build, and it makes no network requests. Play with a keyboard or a touch screen.
 
