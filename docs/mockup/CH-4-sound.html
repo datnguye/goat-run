@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goat Run: sound and mute mockup (CH-4)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12151f; color: #f2f0e8; font: 16px/1.5 system-ui, sans-serif; }
+  main, header { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  section { margin: 0 0 36px; }
+  p { margin: 8px 0; }
+  a { color: #ffd766; }
+  nav a { display: inline-block; margin: 0 14px 6px 0; padding: 4px 0; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #4a5270; }
+  .say { color: #c3c8da; font-size: .95rem; }
+  .zoom { max-width: 390px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: .95rem; }
+  caption { text-align: left; font-weight: 600; padding: 4px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid #4a5270; }
+  th { width: 8.5em; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Goat Run: sound and mute mockup</h1>
+  <p>CH-4. Still pictures, not playable and silent. What is new on screen: a small <b>M&nbsp;&nbsp;Sound on / off</b> hint bottom right on every screen, and one line on the title screen until the audio starts. The game needs a keyboard; on a phone, turn it sideways to see the pictures larger.</p>
+  <nav aria-label="Sections"><a href="#hint">Hint up close</a><a href="#title-first">Title, before any key</a><a href="#title-music">Title, after a key</a><a href="#title-muted">Title, muted last visit</a><a href="#checkpoint">Playing: a checkpoint is raised</a><a href="#boss">Boss arena, muted with M</a><a href="#paused">Paused</a><a href="#won">Won</a><a href="#lost">Lost</a><a href="#sound">What you hear</a></nav>
+</header>
+<main>
+  <section id="hint"><h2>The hint, up close</h2>
+    <p class="say">The words change, not only the colour. The box keeps one width, so it does not jump.</p>
+    <canvas class="zoom" data-zoom="on" width="234" height="39" role="img" aria-label="Hint reading M Sound on."></canvas>
+    <p></p>
+    <canvas class="zoom" data-zoom="off" width="234" height="39" role="img" aria-label="Hint reading M Sound off."></canvas>
+    <p class="say">Screen readers hear &ldquo;Sound off.&rdquo; or &ldquo;Sound on.&rdquo; when M is pressed.</p></section>
+  <section id="title-first"><h2>1. Title, before any key</h2><canvas data-screen="title-first" width="960" height="540" role="img" aria-label="Title screen with the line Any other key starts the music and, bottom right, M Sound on."></canvas><p class="say">Silent. The yellow line invites a key; Enter still starts the game straight away.</p></section>
+  <section id="title-music"><h2>2. Title, after a key</h2><canvas data-screen="title-music" width="960" height="540" role="img" aria-label="Title screen without the invitation line; bottom right, M Sound on."></canvas><p class="say">The title theme loops and the line has gone. Nothing else moves.</p></section>
+  <section id="title-muted"><h2>3. Title, muted last visit</h2><canvas data-screen="title-muted" width="960" height="540" role="img" aria-label="Title screen with M Sound off bottom right and no invitation line."></canvas><p class="say">The saved choice applies at once. The line is not shown.</p></section>
+  <section id="checkpoint"><h2>4. Playing: a checkpoint is raised</h2><canvas data-screen="checkpoint" width="960" height="540" role="img" aria-label="The goat passes a raised checkpoint flag; M Sound on bottom right."></canvas><p class="say">Level theme. As the flag goes up, the pickup sound plays. Jump, shoot and hit effects play over the music.</p></section>
+  <section id="boss"><h2>5. Boss arena, muted with M</h2><canvas data-screen="boss" width="960" height="540" role="img" aria-label="Boss fight with Grumblecrag; bottom right reads M Sound off."></canvas><p class="say">Press M on any screen. The music keeps its place silently, so unmuting joins it where it is.</p></section>
+  <section id="paused"><h2>6. Paused</h2><canvas data-screen="paused" width="960" height="540" role="img" aria-label="Paused screen with M Sound on bottom right."></canvas><p class="say">Music stops and resumes where it stopped. M still works.</p></section>
+  <section id="won"><h2>7. Won</h2><canvas data-screen="won" width="960" height="540" role="img" aria-label="Summit reached screen with M Sound on bottom right."></canvas><p class="say">Win jingle once, then the title theme.</p></section>
+  <section id="lost"><h2>8. Lost</h2><canvas data-screen="lost" width="960" height="540" role="img" aria-label="Out of lives screen with M Sound on bottom right."></canvas><p class="say">Lose jingle once (no life-lost sound), then the title theme.</p></section>
+  <section id="sound"><h2>What you hear</h2><p class="say">Original chiptune, synthesised in code. No sound before the first key press. All of it stops on mute.</p><table><caption>Music</caption><tr><th scope="row">Title screen</th><td>Title theme, looping</td></tr><tr><th scope="row">Playing</th><td>Level theme, looping</td></tr><tr><th scope="row">Boss arena</th><td>Boss theme, looping, faster or tenser</td></tr><tr><th scope="row">Paused</th><td>Silent; resumes where it stopped</td></tr><tr><th scope="row">Won or lost</th><td>Win or lose jingle once, then title theme</td></tr></table><table><caption>Effects</caption><tr><th scope="row">jump</th><td>The goat takes off</td></tr><tr><th scope="row">shoot</th><td>A shot is fired</td></tr><tr><th scope="row">hit</th><td>A shot damages an enemy or the boss</td></tr><tr><th scope="row">pickup</th><td>A checkpoint flag is raised (CH-5 reuses it for coins and power-ups)</td></tr><tr><th scope="row">lifeLost</th><td>A life is lost, lives remain</td></tr><tr><th scope="row">win</th><td>The boss is defeated</td></tr><tr><th scope="row">lose</th><td>The last life is lost</td></tr></table></section>
+</main>
+<script>
+// Game rules: physics, collisions, scoring, lives and states. No DOM, canvas, clock or randomness.
+(function (root) {
+  'use strict';
+
+  const STEP = 1 / 60;
+  // Every tunable number. Speeds are px/s, gravity px/s², timers are frames (60 a second).
+  const TUNING = {
+    viewW: 960, viewH: 540, cameraLead: 384, arenaPan: 16,
+    gravity: 1800, run: 220, jump: 680, jumpCut: 220,
+    lives: 3, safe: 120,
+    shotCooldown: 12, shotSpeed: 700,
+    beetleSpeed: 70,
+    thistleEvery: 120, thistleFirst: 60, thistleRange: 600, seedFlight: 1.1, seedGravity: 900,
+    bossHp: 70, bossHop: 600, rockFlight: 1.0,
+    bossHopEvery: [110, 70], bossThrowEvery: [100, 60], // [calm, below half health]
+    score: { beetle: 100, thistle: 200, boss: 5000 },
+  };
+  const SIZE = { goat: [44, 52], beetle: [52, 34], thistle: [44, 70], boss: [150, 170] };
+  const HP = { beetle: 2, thistle: 3 };
+
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const solids = (level) => level.ground
+    .map(([x0, x1]) => ({ x: x0, y: level.spawn.y, w: x1 - x0, h: 400 }))
+    .concat(level.blocks);
+
+  function newGoat(x, feet) {
+    const [w, h] = SIZE.goat;
+    return { x, y: feet - h, w, h, vx: 0, vy: 0, facing: 1, onGround: true };
+  }
+
+  function newEnemy(e) {
+    const [w, h] = SIZE[e.kind];
+    const range = e.range || 0;
+    return {
+      kind: e.kind, x: e.x, y: e.y - h, w, h, hp: HP[e.kind], dir: -1,
+      spawnX: e.x, min: e.x - range, max: e.x + range, timer: TUNING.thistleFirst,
+    };
+  }
+
+  function newBoss(level, hp) {
+    const [w, h] = SIZE.boss;
+    return {
+      x: level.arena.x + level.arena.w - w - 80, y: level.spawn.y - h, w, h, vx: 0, vy: 0,
+      hp, maxHp: TUNING.bossHp, active: false, onGround: true, hops: 0,
+      hopTimer: TUNING.bossHopEvery[0], throwTimer: TUNING.bossThrowEvery[0],
+    };
+  }
+
+  function createGame(level) {
+    return {
+      level, status: 'title', events: [], lives: TUNING.lives, score: 0, best: 0,
+      goat: newGoat(level.spawn.x, level.spawn.y),
+      camera: 0, checkpoint: -1, invuln: 0, cooldown: 0, jumpHeld: false,
+      shots: [], hazards: [], enemies: level.enemies.map(newEnemy),
+      boss: newBoss(level, TUNING.bossHp),
+    };
+  }
+
+  function pause(state) {
+    if (state.status !== 'playing') return;
+    state.status = 'paused';
+    state.events.push('paused');
+  }
+
+  // Turns elapsed seconds into whole steps; a long stall is capped, not replayed.
+  function advance(acc, elapsed) {
+    acc += Math.min(elapsed, 0.1);
+    let steps = 0;
+    while (acc >= STEP - 0.001) {
+      acc -= STEP;
+      steps++;
+    }
+    return { steps, acc };
+  }
+
+  function step(state, input) {
+    state.events = [];
+    const { status } = state;
+    if (input.start && (status === 'title' || status === 'won' || status === 'lost')) {
+      if (status !== 'title') Object.assign(state, createGame(state.level), { best: state.best });
+      state.status = 'playing';
+      state.events.push('started');
+    } else if (input.pause && status === 'paused') {
+      state.status = 'playing';
+      state.events.push('resumed');
+    } else if (input.pause && status === 'playing') {
+      pause(state);
+    } else if (status === 'playing') {
+      update(state, input);
+      // After the whole step, so every point of a run that just ended counts.
+      if (state.status !== 'playing') state.best = Math.max(state.best, state.score);
+    }
+    return state;
+  }
+
+  function update(state, input) {
+    if (state.invuln > 0) state.invuln--;
+    moveGoat(state, input);
+    shoot(state, input);
+    enterArena(state);
+    reachCheckpoints(state);
+    moveEnemies(state);
+    moveBoss(state);
+    moveShots(state);
+    if (state.status === 'playing') harm(state);
+  }
+
+  // Moves a body one step, resolving solids on each axis. Ledges only catch a falling body from above.
+  function moveBody(body, level, ledges) {
+    const walls = solids(level);
+    body.x += body.vx * STEP;
+    for (const s of walls) {
+      if (overlaps(body, s)) body.x = body.vx > 0 ? s.x - body.w : s.x + s.w;
+    }
+    const wasFeet = body.y + body.h;
+    body.vy += TUNING.gravity * STEP;
+    body.y += body.vy * STEP;
+    body.onGround = false;
+    for (const s of walls) {
+      if (!overlaps(body, s)) continue;
+      if (body.vy > 0) {
+        body.y = s.y - body.h;
+        body.onGround = true;
+      } else {
+        body.y = s.y + s.h;
+      }
+      body.vy = 0;
+    }
+    if (body.vy <= 0) return;
+    for (const l of ledges) {
+      const feet = body.y + body.h;
+      if (wasFeet <= l.y && feet >= l.y && body.x < l.x + l.w && body.x + body.w > l.x) {
+        body.y = l.y - body.h;
+        body.vy = 0;
+        body.onGround = true;
+      }
+    }
+  }
+
+  function moveGoat(state, input) {
+    const { goat, level } = state;
+    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    goat.vx = dir * TUNING.run;
+    if (dir) goat.facing = dir;
+    if (input.jump && !state.jumpHeld && goat.onGround) goat.vy = -TUNING.jump;
+    if (!input.jump && goat.vy < -TUNING.jumpCut) goat.vy = -TUNING.jumpCut;
+    state.jumpHeld = !!input.jump;
+    moveBody(goat, level, level.ledges);
+
+    const left = state.boss.active ? level.arena.x : state.camera;
+    goat.x = clamp(goat.x, left, level.width - goat.w);
+    if (state.boss.active) {
+      state.camera = Math.min(level.arena.x, state.camera + TUNING.arenaPan);
+    } else {
+      const ahead = Math.min(goat.x - TUNING.cameraLead, level.width - TUNING.viewW);
+      state.camera = Math.max(state.camera, ahead);
+    }
+  }
+
+  function shoot(state, input) {
+    if (state.cooldown > 0) state.cooldown--;
+    if (!input.shoot || state.cooldown > 0) return;
+    const g = state.goat;
+    state.shots.push({ x: g.facing > 0 ? g.x + g.w : g.x, y: g.y + g.h - 30, vx: g.facing * TUNING.shotSpeed });
+    state.cooldown = TUNING.shotCooldown;
+    state.events.push('shot');
+  }
+
+  function enterArena(state) {
+    const { boss, level } = state;
+    if (boss.active || state.goat.x < level.arena.x + 20) return;
+    boss.active = true;
+    state.events.push('bossArena');
+  }
+
+  function reachCheckpoints(state) {
+    state.level.checkpoints.forEach((x, i) => {
+      if (i > state.checkpoint && state.goat.x >= x) state.checkpoint = i;
+    });
+  }
+
+  const onScreen = (state, o) => o.x + o.w > state.camera - 60 && o.x < state.camera + TUNING.viewW + 60;
+
+  // A thrown object that lands on the target after `flight` seconds.
+  function lob(kind, from, to, flight, gravity, r) {
+    return {
+      kind, r, x: from.x, y: from.y, gravity,
+      vx: (to.x - from.x) / flight,
+      vy: (to.y - from.y) / flight - (gravity * flight) / 2,
+    };
+  }
+
+  const middle = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+  function moveEnemies(state) {
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !onScreen(state, e)) continue;
+      if (e.kind === 'beetle') {
+        if (e.max === e.min) continue;
+        e.x = clamp(e.x + e.dir * TUNING.beetleSpeed * STEP, e.min, e.max);
+        if (e.x === e.min || e.x === e.max) e.dir = -e.dir;
+      } else if (--e.timer <= 0) {
+        e.timer = TUNING.thistleEvery;
+        if (Math.abs(state.goat.x - e.x) > TUNING.thistleRange) continue;
+        const head = { x: e.x + e.w / 2, y: e.y + 12 };
+        state.hazards.push(lob('seed', head, middle(state.goat), TUNING.seedFlight, TUNING.seedGravity, 10));
+      }
+    }
+  }
+
+  function moveBoss(state) {
+    const { boss, level, goat } = state;
+    if (!boss.active || boss.hp <= 0) return;
+    const angry = boss.hp < boss.maxHp / 2 ? 1 : 0;
+    // It keeps to the right of the arena, so there is always room to stand on the left.
+    const lo = level.arena.x + 360;
+    const hi = level.arena.x + level.arena.w - boss.w - 20;
+    if (boss.onGround && --boss.hopTimer <= 0) {
+      boss.hopTimer = TUNING.bossHopEvery[angry];
+      const target = boss.hops++ % 2 ? hi : lo;
+      const airtime = (2 * TUNING.bossHop) / TUNING.gravity;
+      boss.vx = clamp((target - boss.x) / airtime, -300, 300);
+      boss.vy = -TUNING.bossHop;
+    }
+    moveBody(boss, level, []);
+    boss.x = clamp(boss.x, lo, hi);
+    if (boss.onGround) boss.vx = 0;
+    if (--boss.throwTimer <= 0) {
+      boss.throwTimer = TUNING.bossThrowEvery[angry];
+      const hand = { x: boss.x, y: boss.y + 30 };
+      state.hazards.push(lob('rock', hand, middle(goat), TUNING.rockFlight, TUNING.seedGravity, 20));
+      state.events.push('throw');
+    }
+  }
+
+  function moveShots(state) {
+    const walls = solids(state.level);
+    const { boss } = state;
+    state.shots = state.shots.filter((shot) => {
+      const from = shot.x;
+      shot.x += shot.vx * STEP;
+      // The box covers the whole path this step, so nothing is skipped over.
+      const path = { x: Math.min(from, shot.x) - 8, y: shot.y - 4, w: Math.abs(shot.x - from) + 16, h: 8 };
+      if (walls.some((s) => overlaps(path, s))) return false;
+      const enemy = state.enemies.find((e) => e.hp > 0 && overlaps(path, e));
+      if (enemy) {
+        if (--enemy.hp === 0) state.score += TUNING.score[enemy.kind];
+        return false;
+      }
+      if (boss.active && boss.hp > 0 && overlaps(path, boss)) {
+        if (--boss.hp === 0) win(state);
+        return false;
+      }
+      return shot.x > state.camera - 20 && shot.x < state.camera + TUNING.viewW + 20;
+    });
+
+    state.hazards = state.hazards.filter((h) => {
+      h.vy += (h.gravity || 0) * STEP;
+      h.x += h.vx * STEP;
+      h.y += h.vy * STEP;
+      const box = { x: h.x - h.r, y: h.y - h.r, w: h.r * 2, h: h.r * 2 };
+      return h.y < TUNING.viewH + 40 && !walls.some((s) => overlaps(box, s));
+    });
+  }
+
+  function win(state) {
+    state.score += TUNING.score.boss;
+    state.status = 'won';
+    state.hazards = [];
+    state.events.push('won');
+  }
+
+  function harm(state) {
+    const { goat, boss } = state;
+    if (goat.y > TUNING.viewH) return loseLife(state);
+    if (state.invuln > 0) return;
+    // Hazards are round; they are a little kinder than their box.
+    const hit = state.hazards.some((h) =>
+      overlaps(goat, { x: h.x - h.r * 0.8, y: h.y - h.r * 0.8, w: h.r * 1.6, h: h.r * 1.6 }))
+      || state.enemies.some((e) => e.hp > 0 && overlaps(goat, e))
+      || (boss.active && overlaps(goat, boss));
+    if (hit) loseLife(state);
+  }
+
+  function loseLife(state) {
+    const { level, boss } = state;
+    state.lives--;
+    if (state.lives <= 0) {
+      state.status = 'lost';
+      state.events.push('lost');
+      return;
+    }
+    const x = state.checkpoint < 0 ? level.spawn.x : level.checkpoints[state.checkpoint];
+    state.goat = newGoat(x, level.spawn.y);
+    state.camera = clamp(x - TUNING.cameraLead, 0, level.width - TUNING.viewW);
+    state.invuln = TUNING.safe;
+    state.shots = [];
+    state.hazards = [];
+    for (const e of state.enemies) Object.assign(e, { x: e.spawnX, dir: -1, timer: TUNING.thistleFirst });
+    state.boss = newBoss(level, boss.hp);
+    state.events.push('lifeLost');
+  }
+
+  const api = { TUNING, createGame, step, pause, advance };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.GoatLogic = api;
+})(this);
+
+// The one level: a mountain climb of 15 screens. y is where feet stand; the ground is at 440.
+(function (root) {
+  'use strict';
+
+  const beetle = (x, range = 90, y = 440) => ({ kind: 'beetle', x, y, range });
+  const thistle = (x, y = 440) => ({ kind: 'thistle', x, y });
+
+  const level = {
+    width: 14400,
+    spawn: { x: 80, y: 440 },
+    // Solid stretches; the gaps between them are pits.
+    ground: [
+      [0, 1500], [1600, 2700], [2820, 3700], [3810, 5500], [5620, 6300], [6430, 7400],
+      [7500, 8200], [8330, 10100], [10220, 11000], [11130, 11900], [12010, 12500], [12620, 14400],
+    ],
+    blocks: [
+      { x: 2100, y: 380, w: 120, h: 60 },
+      { x: 4800, y: 380, w: 80, h: 60 },
+      { x: 8800, y: 380, w: 160, h: 60 },
+      { x: 10600, y: 380, w: 100, h: 60 },
+    ],
+    // Thin ledges: jump up through them and land on top.
+    ledges: [
+      { x: 1150, y: 340, w: 220 },
+      { x: 3000, y: 340, w: 200 }, { x: 3260, y: 240, w: 180 },
+      { x: 5900, y: 340, w: 240 },
+      { x: 6700, y: 340, w: 180 }, { x: 6940, y: 240, w: 200 },
+      { x: 9600, y: 340, w: 220 },
+      { x: 11350, y: 340, w: 200 },
+      { x: 12800, y: 340, w: 220 },
+    ],
+    enemies: [
+      beetle(800), thistle(1230, 340), beetle(1900), beetle(2450),
+      thistle(3320, 240), beetle(3450), beetle(4100, 0), thistle(5400),
+      beetle(5900, 120), thistle(6000, 340), beetle(6800, 100), thistle(7020, 240), beetle(7750, 120),
+      thistle(8650), beetle(9700, 120), thistle(9680, 340), beetle(10400, 80), beetle(10850, 90),
+      thistle(11420, 340), beetle(11600, 110), thistle(12300), beetle(12760, 60), beetle(12960, 80),
+    ],
+    checkpoints: [4500, 9000, 13360],
+    arena: { x: 13440, w: 960 },
+  };
+
+  if (typeof module !== 'undefined') module.exports = level;
+  else root.GoatLevel = level;
+})(this);
+
+// The pixel art: one palette, sprite grids (one character per art pixel, '.' is empty) and the 5×7 font.
+(function (root) {
+  'use strict';
+
+  const PALETTE = { k:'#14101c', w:'#fff8e6', t:'#d8cbaa', o:'#8a6450', d:'#4f3540', r:'#d83a3a', y:'#ffd23f', s:'#e79a78',
+    g:'#78b450', e:'#3f7a4a', p:'#e2609a', v:'#7b3f8c', l:'#c9c5d6', m:'#8d8598', u:'#5b5788', n:'#2f3362' };
+
+  // Rows shared by every goat frame; only the legs differ.
+  const GOAT_TOP = [
+    '..............kkkkk...........',
+    '............kkoooook..........',
+    '...........kooooooook.........',
+    '..........koookkkkoook.kk.....',
+    '..........kook....koooktwk....',
+    '..........kook...kwwoowwk.....',
+    '...........kok..kkwwwoowwkk...',
+    '............k..ktwwwwwwwwwwk..',
+    '..............kttwwwwwkkwwwwk.',
+    '...............ktwwwwwkkwwwwwk',
+    '...............kwwwwwwwwwwwwwk',
+    '...............kwwwwwwwwwwttk.',
+    '.kk..........kkwwwwwwwwwttkk..',
+    'kwwk........krrrrrrrrrkkttk...',
+    'kwwwkkkkkkkkkwrrrrrrrrkktk....',
+    '.kwwwwwwwwwwwwwwrrrrrk..k.....',
+    '..kwwwwwwwwwwwwwwrrkk.........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..ktwwwwwwwwwwwwwwtk..........',
+  ];
+
+  // Rows shared by every beetle frame; only the legs differ.
+  const BEETLE_TOP = [
+    '............k.....k.......',
+    '......k....kyk...kyk......',
+    '.....kyk...kyyk..kyk......',
+    '.....kyk..kykkkkkyyk....k.',
+    '....kyyykkkkvvvvvkkk...kyk',
+    '....kyyykvvvvvvvvvvvk.kyk.',
+    '..kkkkykvvpppvvvvvvvvkyyk.',
+    '.kddddkvvvpvvvvvvvvvvvkyk.',
+    'kddddddkvvvvvvvvvvvvvvvkk.',
+    'ddwwddddkvvvvvvvvvvvvvvvk.',
+    'ddwkddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkdddddddddddddddvk',
+    'dkdkdddkkkkkkkkkkkkkkkkkk.',
+    'kdkdddk...................',
+  ];
+
+  // The rows of the angry golem's face that differ from the calm one, by row number.
+  const ANGRY_FACE = {
+    5: '.....................klllkkllllllllllllllkkllk......................',
+    6: '....................kllllkkkkllllllllllkkkklllk.....................',
+    7: '....................kllllllkkkkllllllkkkkllllllk....................',
+    8: '....................kllllllllkkkllllkkklllllllllk...................',
+    9: '....................klllllrllllllllllllllrllllllk...................',
+    10: '....................klllllrrrllllllllllrrrllllllk...................',
+    11: '....................klllllrrkrrllllllrrkrrlllllk....................',
+    12: '....................kllllllrrrrllllllrrrrllllllkk...................',
+    15: '..................kmmklllllkkkkkkkkkkkkkkllllllkmmmk................',
+    16: '.................kmmmklllllkwkkwwkkwwkkwkllllllkmmmmk...............',
+    17: '................kmmmmklllllkkkkkkkkkkkkkklllllkmmmmmmk..............',
+    18: '...............kmmmmlklllllkkwwkkwwkkwwkklllllkmmmmmmmk.............',
+    19: '..............kmmmmlllklllllkkkkkkkkkkkkllllllkmmmmmmmmk............',
+  };
+
+  const SPRITES = {
+    goatStand: [...GOAT_TOP,
+      '...kttwwtttttttwwttk..........',
+      '...kwwkttkkkkwwkttk...........',
+      '...kwwkttk..kwwkttk...........',
+      '...kwwkttk..kwwkttk...........',
+      '...kddkddk..kddkddk...........',
+      '...kddkddk..kddkddk...........',
+      '....kk.kk....kk.kk............',
+    ],
+    goatWalk1: [...GOAT_TOP,
+      '...kttwwtttttttwwttk..........',
+      '..kwwkkkttkkwwkkkttk..........',
+      '.kwwk...kttkwwk..kttk.........',
+      '.kwwk...kttwwk...kttk.........',
+      'kddk....kddddk...kddk.........',
+      'kddk....kddddk...kddk.........',
+      '.kk......kkkk.....kk..........',
+    ],
+    goatWalk2: [...GOAT_TOP,
+      '...kttwwtttttttwwttk..........',
+      '....kwwttkkkkkwwttk...........',
+      '....kwwttk...kwwttk...........',
+      '....kwwttk...kwwttk...........',
+      '....kddddk...kddddk...........',
+      '....kddddk...kddddk...........',
+      '.....kkkk.....kkkk............',
+    ],
+    goatJump: [...GOAT_TOP,
+      '..kkttwwtttttttwwttk..........',
+      'kkwwkkkttkkkkwwkkttk..........',
+      'wwkkkttkk....kwwkkttk.........',
+      'ddkkddk.......kddkkddk........',
+      'ddkkddk.......kddkkddk........',
+      'kk..kk.........kk..kk.........',
+      '..............................',
+    ],
+    beetle1: [...BEETLE_TOP,
+      '.kkkkk.kk....kk.....kk....',
+      '......kk....kk.....kk.....',
+      '......kk....kk.....kk.....',
+    ],
+    beetle2: [...BEETLE_TOP,
+      '.kkkkk....kk....kk....kk..',
+      '.........kk....kk....kk...',
+      '.........kk....kk....kk...',
+    ],
+    thistle: [
+      '.........kk.........',
+      '........kppk........',
+      '...kkkkkppppkkkkk...',
+      '..kppppkppppkppppk..',
+      '...kppppppppppppk...',
+      '...kppppppppppppk...',
+      '...kppwwppppwwppk...',
+      '.kkpppwkwppwkwpppkk.',
+      'kppppppppppppppppppk',
+      'kpppppppkkkkpppppppk',
+      '.kkppppkkkkkkppppkk.',
+      '...kpppkkkkkkpppk...',
+      '...kppppkkkkppppk...',
+      '...kppppppppppppk...',
+      '..kppppkppppkppppk..',
+      '.k.kkkkkppppkkkkk...',
+      'kgkk....kppk....k...',
+      '.kggk....kk...kkgk..',
+      '..kggkk..ee..kggk...',
+      '..kggggkkeekkgggk...',
+      '.kgggggggkkggggggk..',
+      '..kkgggggkggggggk...',
+      '....kkkkgkggkkkk....',
+      '........kkkk........',
+    ],
+    golemCalm: [
+      '............................kkkkkkk.................................',
+      '...........................klllllllkkkkkkk..........................',
+      '.........................kkllllllgggggglllk.........................',
+      '.......................kklllllllllleellllllk........................',
+      '......................klllllllllllllllllllllk.......................',
+      '.....................klllllllllllllllllllllllk......................',
+      '....................klllllllllllllllllllllllllk.....................',
+      '....................kllllllllllllllllllllllllllk....................',
+      '....................kllllyyyyylllllllyyyyyllllllk...................',
+      '....................kllllyyyyylllllllyyyyyllllllk...................',
+      '....................kllllyykkylllllllykkyyllllllk...................',
+      '....................kllllyyyyylllllllyyyyylllllk....................',
+      '....................kllllllllllllllllllllllllllkk...................',
+      '....................kklllllllllllllllllllllllllkmk..................',
+      '...................kmklllllllllllllllllllllllllkmmk.................',
+      '..................kmmklllllllllllllllllllllllllkmmmk................',
+      '.................kmmmklllllllllllllllllllllllllkmmmmk...............',
+      '................kmmmmkllllllkkkkkkkkkkkkllllllkmmmmmmk..............',
+      '...............kmmmmlkllllllllllllllllllllllllkmmmmmmmk.............',
+      '..............kmmmmlllklllllllllllllllllllllllkmmmmmmmmk............',
+      '............kkmmmmlllllkkkllllllllllllllllllkkmmmmmmmmmk............',
+      '...........kggggmlllllllllkkklllllllllllkkkkmmmmmmmmmmmmk...........',
+      '.........k.kmeemmllllllllllmmkkkllllkkkkmmmmmmmmmmmmmgggmk..........',
+      '........kmkmmmmmllllllllllmmmmmmkkkkmmmmmmmmmmmmmmmmgggggkk.........',
+      '.......kmmmkmmmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmememkmmk........',
+      '......kmmmmmkmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmk.......',
+      '.....kmmmmmmkllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmk......',
+      '....kmmmmmmmmkllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmk.....',
+      '...kmmmmmmmmmmkmlllllmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmk....',
+      '..kmmmmmmmmmmmkmmmmlmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk...',
+      '.kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmk..',
+      'kmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmkkmmmmmmkmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkkmmmmmkmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmmmmmmmkmmmmmkmmmmmmmmmmmk',
+      'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+      'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+      'mmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+      'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+      'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+      'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+      'mmmmmmmmmmk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.kmmmmmmmmmm',
+      'kkkkkkkkkkk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkk..kkkkkkkkkkk',
+      'mmmmmmmmmmk..kkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkkmmk..kmmmmmmmmmm',
+      'mmmmmmmmmmk...kmkkkkkkkmmmmmmmmmmmmmmmmmmmkkkkkmmmmmmmmk.kmmmmmmmmmm',
+      'mmmmmmmmmmmk.kmmmmmmmmmkkkkkkkmmmmmmmkkkkkmmmmmmmmmmmmmkkmmmmmmmmmmm',
+      'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmkkkkkkkk.kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+      'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmk........kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+      'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+      'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+      'kmmmmmmmmmmk.kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+      'kmmmmmmmmmk..kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+      'kmmmmmmmmk..kmmmmmmmmmmmmmmmmmk......kmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+      '.kkkmmmmk...kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmk.kmmmmkkkk.',
+      '....kkkk....kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk.kkkk.....',
+      '............kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk..........',
+      '.............kkkkkkkkkkkkkkkkkk.......kkkkkkkkkkkkkkkkkkk...........',
+    ],
+    rock: [
+      '...k.......k......',
+      '..kokkk..kkok.....',
+      '.koooookkoook.....',
+      'koootoooooook.wwww',
+      'kootttooooook.....',
+      'oottttooooook.....',
+      'ooottokoooook.....',
+      'oooooookooook.wwww',
+      'ooooooookoook.....',
+      'koooooookoook.....',
+      'kooooookoooook....',
+      'kooooooooooookwwww',
+      '.kooooooooook.....',
+      '..kkooooookk......',
+      '....kkookk........',
+    ],
+    seed: [
+      'k...k...k',
+      '.k.kkk.k.',
+      '..kgggk..',
+      '.kgwgggk.',
+      'kkggggekk',
+      '.kgggeek.',
+      '..kgeek..',
+      '.k.kkk.k.',
+      'k...k...k',
+    ],
+    bolt: [
+      '.........kk.....',
+      '........kyykk...',
+      'w.ww.wkkyywwyykk',
+      '........kyykk...',
+      '.........kk.....',
+    ],
+    flagDown: [
+      'kyyk............',
+      'kyyk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '..kmkkk.........',
+      '..kmmmmkkk......',
+      '..kmmmmmmmkkk...',
+      '..kmmmmmmmmmmkkk',
+      '..kmmmmmmmmmmmmm',
+      '..kmmmmmmmmmmmkk',
+      '..kmmmmmmmmkkk..',
+      '..kmmmmmmkk.....',
+      '..kmmmmkk.......',
+      '..kmkkk.........',
+      '.ktk............',
+      '.ktk............',
+    ],
+    flagUp: [
+      'kyyk............',
+      'kyyk............',
+      '.ktk............',
+      '..kgkkk.........',
+      '..kggggkkk......',
+      '..kgggggggkkk...',
+      '..kgggwwgggggkkk',
+      '..kggwwwwggggggg',
+      '..kgggwwggggggkk',
+      '..kggggggggkkk..',
+      '..kggggggkk.....',
+      '..kggggkk.......',
+      '..kgkkk.........',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+      '.ktk............',
+    ],
+    head: [
+      '.kkk.........',
+      'koook........',
+      'ookook..k....',
+      'ok.kookktk...',
+      'k...kwwwwk...',
+      '...kwwwwwwk..',
+      '..ktwwwkwwwk.',
+      '...kwwwwwwwwk',
+      '...krrrwwwtk.',
+      '....krrrktk..',
+      '.....kkktk...',
+      '........k....',
+    ],
+    cross: [
+      'kk.....kk',
+      'klk...klk',
+      '.klk.klk.',
+      '..klklk..',
+      '...klk...',
+      '..klklk..',
+      '.klk.klk.',
+      'klk...klk',
+      'kk.....kk',
+    ],
+    boulder: [
+      '.......kkk......',
+      '....kkkmmmk.....',
+      '..kkmmmmmmmkk...',
+      '.kmmllllmmmmmk..',
+      '.kmllllmmmmmmmk.',
+      '.kmmmmmmmmmmmmmk',
+      '.kmmmmmmmmmmmmmk',
+      'kmmmmmmmmmmmmmmk',
+      'kmmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmmk.',
+      'kmmmmmmmmmmmmmk.',
+      '.kkkkkkkkkkkkk..',
+    ],
+  };
+
+  SPRITES.golemAngry = SPRITES.golemCalm.map((row, i) => ANGRY_FACE[i] || row);
+
+  // Seven rows a glyph, split by '/'.
+  const FONT = {
+    "0": '.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+    "1": '..#../.##../..#../..#../..#../..#../.###.',
+    "2": '.###./#...#/....#/...#./..#../.#.../#####',
+    "3": '####./....#/....#/.###./....#/....#/####.',
+    "4": '...#./..##./.#.#./#..#./#####/...#./...#.',
+    "5": '#####/#..../####./....#/....#/#...#/.###.',
+    "6": '.###./#..../#..../####./#...#/#...#/.###.',
+    "7": '#####/....#/...#./..#../.#.../.#.../.#...',
+    "8": '.###./#...#/#...#/.###./#...#/#...#/.###.',
+    "9": '.###./#...#/#...#/.####/....#/....#/.###.',
+    "A": '.###./#...#/#...#/#####/#...#/#...#/#...#',
+    "B": '####./#...#/#...#/####./#...#/#...#/####.',
+    "C": '.####/#..../#..../#..../#..../#..../.####',
+    "D": '####./#...#/#...#/#...#/#...#/#...#/####.',
+    "E": '#####/#..../#..../####./#..../#..../#####',
+    "F": '#####/#..../#..../####./#..../#..../#....',
+    "G": '.####/#..../#..../#..##/#...#/#...#/.####',
+    "H": '#...#/#...#/#...#/#####/#...#/#...#/#...#',
+    "I": '#####/..#../..#../..#../..#../..#../#####',
+    "J": '..###/...#./...#./...#./...#./#..#./.##..',
+    "K": '#...#/#..#./#.#../##.../#.#../#..#./#...#',
+    "L": '#..../#..../#..../#..../#..../#..../#####',
+    "M": '#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#',
+    "N": '#...#/##..#/##..#/#.#.#/#..##/#..##/#...#',
+    "O": '.###./#...#/#...#/#...#/#...#/#...#/.###.',
+    "P": '####./#...#/#...#/####./#..../#..../#....',
+    "Q": '.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',
+    "R": '####./#...#/#...#/####./#.#../#..#./#...#',
+    "S": '.####/#..../#..../.###./....#/....#/####.',
+    "T": '#####/..#../..#../..#../..#../..#../..#..',
+    "U": '#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+    "V": '#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+    "W": '#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',
+    "X": '#...#/#...#/.#.#./..#../.#.#./#...#/#...#',
+    "Y": '#...#/#...#/.#.#./..#../..#../..#../..#..',
+    "Z": '#####/....#/...#./..#../.#.../#..../#####',
+    " ": '...../...../...../...../...../...../.....',
+    ".": '...../...../...../...../...../.##../.##..',
+    ",": '...../...../...../...../.##../..#../.#...',
+    "!": '..#../..#../..#../..#../..#../...../..#..',
+    "·": '...../...../...../..#../...../...../.....',
+    "←": '...../..#../.#.../#####/.#.../..#../.....',
+    "→": '...../..#../...#./#####/...#./..#../.....',
+    "↑": '..#../.###./#.#.#/..#../..#../..#../..#..',
+  };
+
+  const api = { PALETTE, SPRITES, FONT };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.GoatSprites = api;
+})(this);
+
+// Draws a game state and words its announcements. Never changes the state. All art is code.
+// Everything is a fillRect on a 320×180 grid of art pixels, each 3×3 canvas pixels.
+(function (root) {
+  'use strict';
+
+  const { PALETTE, SPRITES, FONT } = typeof module !== 'undefined' ? require('./sprites.js') : root.GoatSprites;
+  const P = 3, W = 320, H = 180;
+  const G = 147; // the ground line, 440 canvas pixels on the grid
+  let c, words;
+
+  // Game pixels to art pixels.
+  const art = (n) => Math.round(n / P);
+
+  // All coordinates from here down are art pixels.
+  function rect(x, y, w, h, key) {
+    if (w <= 0 || h <= 0 || x >= W || y >= H || x + w <= 0 || y + h <= 0) return;
+    c.fillStyle = PALETTE[key];
+    c.fillRect(x * P, y * P, w * P, h * P);
+  }
+
+  // A grid with its top left at (x, y); a run of one colour in a row is one rectangle.
+  function sprite(name, x, y, flip) {
+    SPRITES[name].forEach((row, j) => {
+      const line = flip ? [...row].reverse().join('') : row;
+      for (let i = 0, n; i < line.length; i += n) {
+        for (n = 1; line[i + n] === line[i]; n++);
+        if (line[i] !== '.') rect(x + i, y + j, n, 1, line[i]);
+      }
+    });
+  }
+  // Centred on cx with its feet on the given line, so the art matches the hitbox.
+  function stand(name, cx, feet, flip) {
+    const rows = SPRITES[name];
+    sprite(name, Math.round(cx - rows[0].length / 2), feet - rows.length, flip);
+  }
+
+  function glyphs(s, x, y, k, key) {
+    [...s.toUpperCase()].forEach((ch, n) => {
+      FONT[ch].split('/').forEach((row, j) => {
+        for (let i = 0, m; i < row.length; i += m) {
+          for (m = 1; row[i + m] === row[i]; m++);
+          if (row[i] === '#') rect(x + (n * 6 + i) * k, y + j * k, m * k, k, key);
+        }
+      });
+    });
+  }
+  // y is the middle of the line; k is a whole multiple of the art pixel. A dark drop shadow goes under.
+  function text(s, x, y, k = 1, key = 'w', align = 'center') {
+    words.push(s);
+    const w = (s.length * 6 - 1) * k;
+    const left = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x);
+    const top = Math.round(y - 3.5 * k);
+    const d = Math.max(1, Math.round(k / 2));
+    glyphs(s, left + d, top + d, k, 'k');
+    glyphs(s, left, top, k, key);
+  }
+
+  function panel(x, y, w, h) {
+    rect(x, y + 1, w, h - 2, 'k'); rect(x + 1, y, w - 2, h, 'k');
+    rect(x + 2, y + 1, w - 4, 1, 'u'); rect(x + 2, y + h - 2, w - 4, 1, 'u');
+    rect(x + 1, y + 2, 1, h - 4, 'u'); rect(x + w - 2, y + 2, 1, h - 4, 'u');
+  }
+
+  function sky(cam) {
+    // Flat bands, joined by thin stripes of the next colour.
+    rect(0, 0, W, 48, 'n'); rect(0, 48, W, 30, 'v'); rect(0, 78, W, 24, 'p'); rect(0, 102, W, H - 102, 's');
+    [[48, 'v', 'n'], [78, 'p', 'v'], [102, 's', 'p']].forEach(([y, below, above]) => {
+      rect(0, y - 4, W, 1, below); rect(0, y - 2, W, 1, below); rect(0, y + 1, W, 1, above);
+    });
+    // Square-edged sun.
+    rect(292, 50, 14, 22, 'y'); rect(288, 54, 22, 14, 'y'); rect(290, 52, 18, 18, 'y');
+    rect(294, 54, 6, 3, 'w'); rect(292, 57, 3, 5, 'w');
+    // Two ranges of peaks, the nearer one scrolling faster. Peaks alternate in height.
+    [[0.1, 80, 'u', 113, 0], [0.25, 108, 'n', 87, 40]].forEach(([speed, top, key, span, off]) => {
+      const shift = Math.round(cam * speed + off), first = Math.floor(shift / span) - 1;
+      for (let i = first; i < first + Math.ceil(W / span) + 3; i++) {
+        const mid = i * span - shift + Math.round(span / 2), tip = top - (Math.abs(i) % 2 ? 20 : 0);
+        for (let y = tip, n = 0; y < G; y += 3, n++) rect(mid - 3 - n * 4, y, 6 + n * 8, 3, key);
+        // Snow cap with a ragged lower edge.
+        for (let n = 0; n < 4; n++) rect(mid - 3 - n * 4, tip + n * 3, 6 + n * 8, 3, 'l');
+        [-13, -3, 8].forEach((dx, n) => rect(mid + dx, tip + 12, 5, n === 1 ? 5 : 3, 'l'));
+        rect(mid - 3, tip, 3, 6, 'w');
+      }
+    });
+  }
+
+  // Calls fn for x0, x0 + step, ... below end, skipping what is left or right of the screen.
+  // n counts from x0, so a pattern stays put as the camera moves.
+  function repeat(x0, end, step, fn) {
+    for (let n = Math.max(0, Math.floor((-20 - x0) / step)); x0 + n * step < Math.min(end, W); n++) {
+      fn(x0 + n * step, n);
+    }
+  }
+  function ground(x0, x1) {
+    const w = x1 - x0;
+    rect(x0, G, w, H - G, 'o');
+    rect(x0, G, w, 1, 'k'); rect(x0, G + 1, w, 3, 'g'); rect(x0, G + 4, w, 1, 'e'); rect(x0, G + 5, w, 1, 'k');
+    repeat(x0 + 2, x1 - 3, 9, (x) => rect(x, G + 4, 2, 2, 'e'));
+    repeat(x0 + 8, x1 - 10, 25, (x, n) => {
+      const y = G + (n % 2 ? 20 : 12);
+      rect(x + 1, y, 7, 1, 't'); rect(x, y + 1, 9, 3, 'd'); rect(x + 1, y + 4, 7, 1, 'k');
+      rect(x + 15, y + (n % 2 ? -9 : 9), 3, 2, 'd');
+    });
+    rect(x0, G, 1, H - G, 'k'); rect(x1 - 1, G, 1, H - G, 'k');
+  }
+  function pit(x0, x1) {
+    rect(x0, G, x1 - x0, H - G, 'k');
+    const n = Math.max(1, Math.floor((x1 - x0) / 7)), w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) {
+      const mid = x0 + Math.floor(i * w + w / 2);
+      [1, 1, 3, 3, 5, 5].forEach((s, j) => rect(mid - (s >> 1), H - 12 + j * 2, s, 2, j < 2 ? 'w' : 'l'));
+    }
+    // Striped warning edges.
+    [x0 - 10, x1].forEach((e) => {
+      rect(e, G, 10, 6, 'y');
+      for (let j = 1; j < 5; j++) {
+        for (let i = 0; i < 10; i++) if ((i + j) % 5 < 2) rect(e + i, G + j, 1, 1, 'k');
+      }
+      rect(e, G, 10, 1, 'k'); rect(e, G + 5, 10, 1, 'k');
+    });
+  }
+  function block(x, y, w, h) {
+    rect(x, y, w, h, 'k'); rect(x + 1, y + 1, w - 2, h - 2, 'm'); rect(x + 1, y + 1, w - 2, 3, 'l');
+    for (let j = y + 9, n = 0; j < y + h - 1; j += 8, n++) {
+      rect(x + 1, j, w - 2, 1, 'u');
+      for (let i = x + (n % 2 ? 7 : 14); i < x + w - 2; i += 14) rect(i, j - 5, 1, 5, 'u');
+    }
+  }
+  function ledge(x, y, w) {
+    rect(x, y, w, 7, 'k'); rect(x + 1, y + 1, w - 2, 2, 'g'); rect(x + 1, y + 3, w - 2, 1, 'e');
+    rect(x + 1, y + 4, w - 2, 2, 'o');
+    for (let i = x + 6; i < x + w - 4; i += 12) { rect(i, y + 3, 2, 2, 'e'); rect(i + 6, y + 5, 2, 1, 'd'); }
+  }
+  function gate(x) {
+    rect(x, 50, 13, G - 50, 'k'); rect(x + 1, 51, 11, G - 51, 'u'); rect(x + 1, 51, 3, G - 51, 'm');
+    for (let y = 62; y < G; y += 16) { rect(x + 1, y, 11, 2, 'k'); rect(x + 5, y + 6, 2, 2, 'l'); }
+    rect(x - 2, 46, 17, 5, 'k'); rect(x - 1, 47, 15, 3, 'l');
+  }
+  const flag = (x, up) => sprite(up ? 'flagUp' : 'flagDown', x - 2, G - 34);
+
+  function safeFrame(cx, feet) {
+    const x = cx - 18, y = feet - 32, w = 36, h = 34;
+    for (let i = 0; i < w; i += 7) {
+      rect(x + i, y, Math.min(4, w - i), 1, 'w'); rect(x + i, y + h - 1, Math.min(4, w - i), 1, 'w');
+    }
+    for (let j = 0; j < h; j += 7) {
+      rect(x, y + j, 1, Math.min(4, h - j), 'w'); rect(x + w - 1, y + j, 1, Math.min(4, h - j), 'w');
+    }
+  }
+
+  const visible = (camera, x, w) => x + w > camera - 140 && x < camera + W * P + 140;
+
+  // Walk frames follow position, so they stop when the walker stops.
+  function goatFrame(g) {
+    if (!g.onGround) return 'goatJump';
+    if (!g.vx) return 'goatStand';
+    return Math.sin(g.x / 14) > 0 ? 'goatWalk1' : 'goatWalk2';
+  }
+
+  function world(state) {
+    const { level, camera, goat: g, boss } = state;
+    const cam = art(camera);
+    const sx = (x) => art(x) - cam;
+    sky(cam);
+    for (const [x0, x1] of level.ground) ground(sx(x0), sx(x1));
+    // Pits go on after the ground, so their warning edges are not painted over.
+    level.ground.slice(1).forEach(([x], i) => {
+      const from = level.ground[i][1];
+      if (visible(camera, from, x - from)) pit(sx(from), sx(x));
+    });
+    for (const b of level.blocks) {
+      if (visible(camera, b.x, b.w)) block(sx(b.x), art(b.y), art(b.w), art(b.y + b.h) - art(b.y));
+    }
+    for (const l of level.ledges) {
+      if (visible(camera, l.x, l.w)) ledge(sx(l.x), art(l.y), art(l.w));
+    }
+    level.checkpoints.forEach((x, i) => visible(camera, x, 50) && flag(sx(x), i <= state.checkpoint));
+    if (boss.active) gate(sx(level.arena.x) - 2);
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !visible(camera, e.x, e.w)) continue;
+      const cx = sx(e.x + e.w / 2), feet = art(e.y + e.h);
+      // The beetle grid faces left.
+      if (e.kind === 'beetle') stand(Math.floor(e.x / 12) % 2 ? 'beetle2' : 'beetle1', cx, feet, e.dir > 0);
+      else stand('thistle', cx, feet);
+    }
+    if (boss.hp > 0 && visible(camera, boss.x, boss.w)) {
+      const face = boss.hp < boss.maxHp / 2 ? 'golemAngry' : 'golemCalm';
+      stand(face, sx(boss.x + boss.w / 2), art(boss.y + boss.h));
+    }
+    const cx = sx(g.x + g.w / 2), feet = art(g.y + g.h);
+    stand(goatFrame(g), cx, feet, g.facing < 0);
+    if (state.invuln > 0) {
+      safeFrame(cx, feet);
+      // Kept whole at both edges: the first spawn point is by the left one.
+      text('Safe for 2 seconds', Math.min(Math.max(cx, 62), W - 62), feet - 40);
+    }
+    // The bolt's tip leads the shot; it and the rock's grid are mirrored when flying the other way.
+    for (const s of state.shots) sprite('bolt', sx(s.x) - (s.vx > 0 ? 10 : 6), art(s.y) - 2, s.vx < 0);
+    for (const h of state.hazards) {
+      if (h.kind === 'seed') sprite('seed', sx(h.x) - 4, art(h.y) - 4);
+      else sprite('rock', sx(h.x) - (h.vx > 0 ? 10 : 7), art(h.y) - 7, h.vx > 0);
+    }
+  }
+
+  const points = (n) => n.toLocaleString('en-US');
+
+  function hud(state) {
+    panel(4, 4, 82, 19);
+    text('LIVES', 9, 13, 1, 'w', 'left');
+    for (let i = 0; i < 3; i++) {
+      if (i < state.lives) sprite('head', 41 + i * 14, 7);
+      else sprite('cross', 43 + i * 14, 9);
+    }
+    panel(234, 4, 82, 19);
+    text(`SCORE ${points(state.score)}`, 311, 13, 1, 'w', 'right');
+    const { boss } = state;
+    if (boss.active) {
+      const share = boss.hp / boss.maxHp, fill = Math.round(152 * share);
+      panel(77, 26, 166, 23);
+      text(share < 0.5 ? 'GRUMBLECRAG · ANGRY' : 'GRUMBLECRAG', 160, 33);
+      rect(83, 39, 154, 7, 'w'); rect(84, 40, 152, 5, 'k');
+      rect(84, 40, fill, 5, 'r'); rect(84, 40, fill, 1, 's');
+      rect(159, 38, 2, 9, 'w'); // the halfway mark
+    }
+  }
+
+  function veil(alpha) {
+    c.globalAlpha = alpha;
+    rect(0, 0, W, H, 'k');
+    c.globalAlpha = 1;
+  }
+  function controls(y) {
+    panel(50, y - 9, 220, 52);
+    [['Move', '← →  or  A D'], ['Jump', '↑  or  W'], ['Shoot', 'Space  or  J'], ['Pause', 'P  or  Esc']].forEach((r, i) => {
+      text(r[0], 78, y + i * 11, 1, 'y', 'left');
+      text(r[1], 140, y + i * 11, 1, 'w', 'left');
+    });
+  }
+
+  function best(state, x, y) {
+    if (state.best > 0) text(`Best score ${points(state.best)}`, x, y, 1, 'y');
+  }
+
+  const screens = {
+    title(state) {
+      sky(0); ground(0, W);
+      stand('goatStand', 30, G); stand('beetle1', 266, G); stand('thistle', 298, G);
+      text('GOAT RUN', 160, 30, 5, 'y');
+      text('Climb the mountain. Topple Grumblecrag.', 160, 58);
+      if (state.invite) { panel(64, 64, 192, 13); text('Any other key starts the music', 160, 70, 1, 'y'); }
+      controls(87);
+      best(state, 160, 140);
+      panel(84, 152, 152, 24);
+      text('Press Enter', 160, 164, 2);
+    },
+    playing(state) { world(state); hud(state); },
+    paused(state) {
+      world(state); hud(state); veil(0.7);
+      text('PAUSED', 160, 46, 4, 'y');
+      controls(80);
+      text('Press P or Esc to resume', 160, 148);
+    },
+    won(state) {
+      sky(300); ground(0, W);
+      // The summit rock pile.
+      [[212, G], [228, G], [243, G], [221, G - 10], [235, G - 10]].forEach(([x, y]) => stand('boulder', x, y));
+      stand('goatStand', 228, G - 22, true);
+      flag(282, true);
+      text('SUMMIT REACHED!', 152, 36, 3, 'y');
+      text(`Final score ${points(state.score)}`, 120, 75, 2);
+      best(state, 120, 89);
+      text('Press Enter to play again', 120, 104);
+    },
+    lost(state) {
+      world(state); veil(0.78);
+      text('OUT OF LIVES', 160, 56, 3, 's');
+      text(`Final score ${points(state.score)}`, 160, 93, 2);
+      best(state, 160, 108);
+      text('Press Enter to try again', 160, 122);
+    },
+  };
+
+  // CH-4: the mute hint, bottom right on every screen. Same width in both states.
+  function hint(muted) {
+    panel(238, 164, 78, 13);
+    text('M', 242, 170, 1, 'y', 'left');
+    text(muted ? 'Sound off' : 'Sound on', 258, 170, 1, muted ? 'l' : 'w', 'left');
+  }
+
+  // Returns the words it wrote: pixel text cannot be read back from the canvas.
+  function draw(context, state) {
+    c = context;
+    words = [];
+    c.imageSmoothingEnabled = false;
+    screens[state.status](state);
+    hint(state.muted);
+    return words;
+  }
+
+  // What the live region says for a game event, or null to stay quiet.
+  function announce(event, state) {
+    const score = points(state.score);
+    const top = state.best > 0 ? ` Best score ${points(state.best)}.` : '';
+    const words = {
+      loaded: top ? `Goat Run.${top} Press Enter to start.` : null,
+      started: 'Game started.',
+      paused: 'Paused.',
+      resumed: 'Resumed.',
+      lifeLost: `Life lost. ${state.lives} ${state.lives === 1 ? 'life' : 'lives'} left.`,
+      bossArena: 'Boss arena. Grumblecrag appears.',
+      won: `You won. Final score ${score}.${top} Press Enter to play again.`,
+      lost: `Game over. Final score ${score}.${top} Press Enter to try again.`,
+    };
+    return words[event] || null;
+  }
+
+  const api = { draw, announce };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.GoatRender = api;
+})(this);
+
+(function () {
+  const { createGame } = GoatLogic;
+  function game(set) { const s = createGame(GoatLevel); Object.assign(s, { best: 7400 }); set(s); return s; }
+  function at(s, x, feet = 440) { s.goat.x = x; s.goat.y = feet - s.goat.h; s.camera = Math.max(0, Math.min(x - 384, GoatLevel.width - 960)); }
+  function level(s) { s.status = 'playing'; s.score = 1300; at(s, 4540); s.checkpoint = 0; }
+  const states = {
+    'title-first': game((s) => { s.invite = true; }),
+    'title-music': game(() => {}),
+    'title-muted': game((s) => { s.muted = true; }),
+    checkpoint: game(level),
+    boss: game((s) => {
+      s.status = 'playing'; s.score = 2400; s.muted = true; s.checkpoint = 2;
+      at(s, 13640, 360); s.goat.onGround = false; s.camera = GoatLevel.arena.x; s.boss.active = true; s.boss.hp = 50;
+      s.shots = [{ x: 13760, y: 330, vx: 700 }];
+    }),
+    paused: game((s) => { level(s); s.status = 'paused'; }),
+    won: game((s) => { s.status = 'won'; s.score = s.best = 7400; }),
+    lost: game((s) => { level(s); s.status = 'lost'; s.lives = 0; }),
+  };
+  document.querySelectorAll('[data-screen]').forEach((el) => GoatRender.draw(el.getContext('2d'), states[el.dataset.screen]));
+  // The zoomed hints are cut from real screens: art pixels 238..316 by 164..177.
+  document.querySelectorAll('[data-zoom]').forEach((el) => {
+    const full = document.querySelector('[data-screen="' + (el.dataset.zoom === 'on' ? 'title-music' : 'title-muted') + '"]');
+    el.getContext('2d').drawImage(full, 714, 492, 234, 39, 0, 0, 234, 39);
+  });
+})();
+</script>
+</body>
+</html>

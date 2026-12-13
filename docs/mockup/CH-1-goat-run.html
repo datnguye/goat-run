@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goat Run: mockup (CH-1)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12151f; color: #f2f0e8; font: 16px/1.5 system-ui, sans-serif; }
+  main, header { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  section { margin: 0 0 36px; }
+  p { margin: 8px 0; }
+  a { color: #ffd766; }
+  nav a { display: inline-block; margin: 0 14px 6px 0; padding: 4px 0; }
+  canvas { display: block; width: 100%; height: auto; border: 2px solid #4a5270; border-radius: 6px; }
+  .say { color: #c3c8da; font-size: .95rem; }
+  .say b { color: #f2f0e8; }
+  .key { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+  .key li { background: #1c2130; border: 1px solid #4a5270; border-radius: 6px; padding: 8px; font-size: .9rem; }
+  .key canvas { border: 0; margin-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #4a5270; }
+  kbd { border: 1px solid #c3c8da; border-radius: 4px; padding: 0 6px; font: inherit; font-size: .9em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Goat Run: mockup</h1>
+  <p>CH-1. Still pictures of what a player will see; nothing here is playable. All art is drawn in code and original. The game needs a keyboard; phone play is out of scope.</p>
+  <nav aria-label="Screens">
+    <a href="#title">Title</a><a href="#play">Playing</a><a href="#hurt">Lost a life</a><a href="#boss">Boss</a><a href="#paused">Paused</a><a href="#won">Won</a><a href="#lost">Lost</a><a href="#key">Characters</a>
+  </nav>
+</header>
+<main>
+  <section id="title"><h2>1. Title</h2>
+    <canvas data-screen="title" width="960" height="540" role="img" aria-label="Title screen: Goat Run, the goat on a cliff, the controls, and Press Enter."></canvas>
+    <p class="say"><b>Enter</b> starts. Screen reader hears: “Goat Run. Press Enter to start.”</p>
+  </section>
+  <section id="play"><h2>2. Playing</h2>
+    <canvas data-screen="play" width="960" height="540" role="img" aria-label="Playing: lives and score at the top. The goat shoots at a bramble beetle; a spitter thistle lobs seeds from a ledge; a pit lies ahead; a checkpoint flag stands behind."></canvas>
+    <p class="say">Lives top left, score top right. The camera only moves forward. A raised flag marks a reached checkpoint. Pits have a striped warning edge and spikes.</p>
+  </section>
+  <section id="hurt"><h2>3. After losing a life</h2>
+    <canvas data-screen="hurt" width="960" height="540" role="img" aria-label="The goat is back at the checkpoint inside a dashed shield ring, with two lives left and the words Safe for 2 seconds."></canvas>
+    <p class="say">Back at the last checkpoint with a steady dashed ring for 2 seconds (no flashing needed). Screen reader hears: “Life lost. 2 lives left.”</p>
+  </section>
+  <section id="boss"><h2>4. Boss arena: Grumblecrag</h2>
+    <canvas data-screen="boss" width="960" height="540" role="img" aria-label="Boss arena: the rock golem Grumblecrag throws a rock at the goat. A health bar below the score is under half full and labelled angry. A stone gate is shut behind the goat."></canvas>
+    <p class="say">One locked screen. The health bar has a tick at half; below it the label adds “ANGRY” and the golem’s eyes narrow. Screen reader hears: “Boss arena. Grumblecrag appears.”</p>
+  </section>
+  <section id="paused"><h2>5. Paused</h2>
+    <canvas data-screen="paused" width="960" height="540" role="img" aria-label="Paused: the level dimmed behind the word Paused, the controls, and Press P or Escape to resume."></canvas>
+    <p class="say"><b>P</b> or <b>Esc</b>, or switching tab or window. Screen reader hears: “Paused.”</p>
+  </section>
+  <section id="won"><h2>6. Won</h2>
+    <canvas data-screen="won" width="960" height="540" role="img" aria-label="Won: the goat stands on the fallen golem's rubble. Summit reached, final score 7,400, press Enter to play again."></canvas>
+    <p class="say">Screen reader hears: “You won. Final score 7,400. Press Enter to play again.”</p>
+  </section>
+  <section id="lost"><h2>7. Lost</h2>
+    <canvas data-screen="lost" width="960" height="540" role="img" aria-label="Lost: Out of lives, final score 1,300, press Enter to try again."></canvas>
+    <p class="say">Screen reader hears: “Game over. Final score 1,300. Press Enter to try again.”</p>
+  </section>
+  <section id="key"><h2>Characters and hazards</h2>
+    <p>Each differs by shape and outline, not colour alone.</p>
+    <ul class="key">
+      <li><canvas data-icon="goat" width="160" height="110" aria-hidden="true"></canvas><b>Goat (you)</b><br>Cream, curled horns, red scarf</li>
+      <li><canvas data-icon="bolt" width="160" height="110" aria-hidden="true"></canvas><b>Your shot</b><br>Long pointed bolt</li>
+      <li><canvas data-icon="beetle" width="160" height="110" aria-hidden="true"></canvas><b>Bramble beetle</b><br>Low dome, thorns. Walks. 100</li>
+      <li><canvas data-icon="thistle" width="160" height="110" aria-hidden="true"></canvas><b>Spitter thistle</b><br>Tall, spiky head. Stays put. 200</li>
+      <li><canvas data-icon="seed" width="160" height="110" aria-hidden="true"></canvas><b>Seed</b><br>Round spiked burr</li>
+      <li><canvas data-icon="golem" width="160" height="110" aria-hidden="true"></canvas><b>Grumblecrag</b><br>Stacked boulders. 5,000</li>
+      <li><canvas data-icon="rock" width="160" height="110" aria-hidden="true"></canvas><b>Thrown rock</b><br>Jagged, motion lines</li>
+      <li><canvas data-icon="pit" width="160" height="110" aria-hidden="true"></canvas><b>Pit</b><br>Striped edge, spikes</li>
+    </ul>
+  </section>
+  <section><h2>Controls</h2>
+    <table>
+      <tr><th scope="col">Action</th><th scope="col">Keys</th></tr>
+      <tr><td>Move</td><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></td></tr>
+      <tr><td>Jump</td><td><kbd>↑</kbd> or <kbd>W</kbd></td></tr>
+      <tr><td>Shoot (hold to repeat)</td><td><kbd>Space</kbd> or <kbd>J</kbd></td></tr>
+      <tr><td>Pause</td><td><kbd>P</kbd> or <kbd>Esc</kbd></td></tr>
+      <tr><td>Start / restart</td><td><kbd>Enter</kbd></td></tr>
+    </table>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var INK = '#14101c', W = 960, H = 540, G = 440, c;
+
+  function shape(pts, fill, lw) {
+    c.beginPath();
+    pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (lw !== 0) { c.strokeStyle = INK; c.lineWidth = lw || 4; c.lineJoin = 'round'; c.stroke(); }
+  }
+  function disc(x, y, rx, ry, fill, a0, a1) {
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, a0 || 0, a1 === undefined ? Math.PI * 2 : a1);
+    c.fillStyle = fill; c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+  }
+  function box(x, y, w, h, fill, lw) { shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill, lw); }
+  function line(pts, color, w) {
+    c.beginPath(); pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+    c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.stroke();
+  }
+  function text(s, x, y, size, color, align) {
+    c.font = 'bold ' + size + 'px system-ui, sans-serif'; c.textAlign = align || 'center'; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = size / 5; c.strokeStyle = INK; c.strokeText(s, x, y);
+    c.fillStyle = color || '#fff8e6'; c.fillText(s, x, y);
+  }
+  // Characters are drawn standing with their feet at (x, y).
+  function at(x, y, s, fn) { c.save(); c.translate(x, y); c.scale(s[0], s[1]); fn(); c.restore(); }
+
+  function goat(x, y, k, dir) {
+    k = k || 1;
+    at(x, y, [k * (dir || 1), k], function () {
+      [-24, -12, 8, 20].forEach(function (lx) { box(lx, -20, 9, 20, '#e9dfc6', 3); box(lx, -6, 9, 6, '#3b3040', 3); });
+      shape([[-30, -42], [-40, -54], [-28, -52]], '#f7efd9', 3);
+      disc(-3, -32, 30, 18, '#f7efd9');
+      shape([[14, -40], [20, -64], [36, -66], [50, -50], [46, -42], [30, -40], [22, -30]], '#f7efd9');
+      shape([[34, -42], [40, -26], [28, -40]], '#d8cbaa', 3);
+      shape([[18, -46], [30, -38], [22, -34], [6, -30], [14, -40]], '#d83a3a', 3);
+      c.beginPath(); c.moveTo(28, -64); c.bezierCurveTo(20, -90, -4, -84, 4, -62);
+      c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 13; c.stroke(); c.strokeStyle = '#c89a5a'; c.lineWidth = 7; c.stroke();
+      shape([[22, -60], [8, -56], [22, -52]], '#d8cbaa', 3);
+      box(36, -58, 5, 5, INK, 0);
+    });
+  }
+  function beetle(x, y, k) {
+    at(x, y, [k || 1, k || 1], function () {
+      [-20, -4, 12].forEach(function (lx) { line([[lx + 4, -8], [lx - 3, 0]], INK, 5); });
+      [[-22, -26], [-8, -36], [8, -36], [22, -26]].forEach(function (p) {
+        shape([[p[0] - 7, p[1] + 6], [p[0] * 1.3, p[1] - 14], [p[0] + 7, p[1] + 6]], '#e8d36a', 3);
+      });
+      disc(0, -10, 30, 28, '#7b3f8c', Math.PI, Math.PI * 2);
+      shape([[-30, -10], [30, -10], [24, -4], [-24, -4]], '#4d2659', 3);
+      disc(-30, -14, 10, 10, '#4d2659'); box(-36, -18, 5, 5, '#fff', 0);
+    });
+  }
+  function thistle(x, y, k) {
+    at(x, y, [k || 1, k || 1], function () {
+      line([[0, 0], [0, -34]], INK, 12); line([[0, 0], [0, -34]], '#3f9a5a', 6);
+      shape([[0, -8], [-28, -20], [-16, -14], [-26, -4]], '#3f9a5a', 3);
+      shape([[0, -8], [28, -20], [16, -14], [26, -4]], '#3f9a5a', 3);
+      var p = [], i, a, r;
+      for (i = 0; i < 18; i++) { a = i * Math.PI / 9; r = i % 2 ? 19 : 32; p.push([Math.cos(a) * r, -52 + Math.sin(a) * r]); }
+      shape(p, '#e2609a');
+      disc(-6, -52, 9, 11, INK); box(-12, -68, 6, 6, '#fff', 2); box(6, -66, 6, 6, '#fff', 2);
+    });
+  }
+  function seed(x, y, k) {
+    at(x, y, [k || 1, k || 1], function () {
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; line([[0, 0], [Math.cos(a) * 15, Math.sin(a) * 15]], INK, 4); }
+      disc(0, 0, 8, 8, '#b8e04a');
+    });
+  }
+  function bolt(x, y, k) {
+    at(x, y, [k || 1, k || 1], function () {
+      line([[-30, 0], [-18, 0]], '#fff8e6', 3);
+      shape([[-14, 0], [-2, -7], [18, 0], [-2, 7]], '#ffd23f', 3);
+    });
+  }
+  function rock(x, y, k) {
+    at(x, y, [k || 1, k || 1], function () {
+      [-12, 0, 12].forEach(function (dy) { line([[26, dy], [44, dy]], '#fff8e6', 3); });
+      shape([[-20, -6], [-8, -22], [6, -14], [20, -18], [18, 4], [24, 14], [2, 22], [-18, 14]], '#a98c6c');
+      line([[-8, -6], [4, 4], [0, 14]], INK, 3);
+    });
+  }
+  function golem(x, y, k, angry) {
+    at(x, y, [k || 1, k || 1], function () {
+      shape([[-62, 0], [-56, -48], [-20, -56], [-14, 0]], '#7d7389');
+      shape([[14, 0], [20, -56], [58, -46], [64, 0]], '#7d7389');
+      shape([[-70, -52], [-82, -120], [-40, -164], [46, -160], [82, -112], [64, -48], [0, -36]], '#958aa0', 5);
+      shape([[-78, -130], [-124, -106], [-128, -52], [-90, -40], [-80, -74], [-94, -86]], '#7d7389');
+      shape([[78, -130], [118, -110], [130, -56], [94, -42], [80, -78]], '#7d7389');
+      shape([[-44, -156], [-48, -202], [-12, -220], [30, -208], [36, -160]], '#a99eb4', 5);
+      line([[-10, -130], [8, -106], [-6, -86], [12, -62]], INK, 4);
+      var t = angry ? 8 : 0;
+      shape([[-36, -190 - t / 2], [-18, -190 + t], [-18, -178 + t], [-36, -178]], '#ffb020', 3);
+      shape([[2, -190 + t], [20, -190 - t / 2], [20, -178], [2, -178 + t]], '#ffb020', 3);
+      line([[-30, -166], [-18, -172], [-6, -166], [6, -172], [16, -166]], INK, 4);
+    });
+  }
+  function sky(off) {
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2b3566'); g.addColorStop(1, '#e79a78'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    disc(890, 180, 34, 34, '#ffe9a8');
+    [[0, 250, '#5b5788', 340], [1, 330, '#3e3f68', 260]].forEach(function (l) {
+      for (var i = -1; i < 5; i++) {
+        var x = i * l[3] - (off || 0) * (l[0] + 1) % l[3], top = l[1] - (i % 2 ? 60 : 0);
+        shape([[x - 80, H], [x + l[3] / 2, top], [x + l[3] + 80, H]], l[2], 0);
+        shape([[x + l[3] / 2 - 40, top + 46], [x + l[3] / 2, top], [x + l[3] / 2 + 40, top + 46], [x + l[3] / 2 + 12, top + 36], [x + l[3] / 2 - 10, top + 50]], '#dfe2f5', 0);
+      }
+    });
+  }
+  function ground(x0, x1) {
+    box(x0, G, x1 - x0, H - G + 8, '#6b4a3a', 5);
+    box(x0, G, x1 - x0, 16, '#78b450', 4);
+    for (var x = x0 + 30; x < x1 - 20; x += 74) shape([[x, G + 44], [x + 16, G + 34], [x + 28, G + 50], [x + 8, G + 56]], '#8a6450', 3);
+  }
+  function ledge(x, y, w) { box(x, y, w, 20, '#8a6450'); box(x, y, w, 8, '#78b450', 3); }
+  function pit(x0, x1) {
+    box(x0, G, x1 - x0, H - G + 8, INK, 0);
+    for (var x = x0; x + 26 <= x1; x += 26) shape([[x, H], [x + 13, H - 40], [x + 26, H]], '#c9c5d6', 3);
+    [x0 - 30, x1].forEach(function (e) {
+      box(e, G, 30, 16, '#ffd23f', 3);
+      [4, 18].forEach(function (d) { shape([[e + d, G + 16], [e + d + 8, G], [e + d + 14, G], [e + d + 6, G + 16]], INK, 0); });
+    });
+  }
+  function flag(x, up) {
+    line([[x, G], [x, G - 100]], INK, 9); line([[x, G], [x, G - 100]], '#d8cbaa', 4);
+    var y = up ? G - 100 : G - 40;
+    shape([[x, y], [x + 46, y + 14], [x, y + 28]], up ? '#4fd1c5' : '#8b8799');
+  }
+  function hud(lives, score, boss) {
+    box(12, 12, 250, 54, 'rgba(20,16,28,.82)', 0);
+    text('LIVES', 26, 40, 26, '#fff8e6', 'left');
+    for (var i = 0; i < 3; i++) {
+      if (i < lives) goat(134 + i * 46, 60, .46);
+      else { line([[122 + i * 46, 28], [146 + i * 46, 52]], '#c3c8da', 5); line([[146 + i * 46, 28], [122 + i * 46, 52]], '#c3c8da', 5); }
+    }
+    box(698, 12, 250, 54, 'rgba(20,16,28,.82)', 0);
+    text('SCORE ' + score, 932, 40, 28, '#fff8e6', 'right');
+    if (boss !== undefined) {
+      box(230, 76, 500, 62, 'rgba(20,16,28,.82)', 0);
+      text(boss < .5 ? 'GRUMBLECRAG · ANGRY' : 'GRUMBLECRAG', 480, 94, 24);
+      box(250, 112, 460, 16, '#3a3450', 3); box(250, 112, 460 * boss, 16, '#ff6b4a', 3);
+      line([[480, 107], [480, 133]], '#fff8e6', 4);
+    }
+  }
+  function level() {
+    sky(60); ground(-10, 560); pit(560, 700); ground(700, 970);
+    ledge(330, 340, 150); ledge(740, 300, 180);
+    flag(60, true);
+    goat(180, G); bolt(280, 405); bolt(355, 405);
+    beetle(470, G);
+    thistle(850, 300); seed(770, 228); seed(690, 215);
+  }
+  function arena() {
+    sky(300); ground(-10, 970);
+    box(-6, 150, 46, 290, '#5d5470', 5);
+    [200, 260, 320, 380].forEach(function (y) { line([[0, y], [38, y]], INK, 4); });
+    golem(740, G, 1.05, true); rock(505, 330); goat(190, G); bolt(300, 405); bolt(450, 405);
+  }
+  function dim(a) { c.fillStyle = 'rgba(14,11,24,' + a + ')'; c.fillRect(0, 0, W, H); }
+  function controls(y) {
+    box(150, y - 30, 660, 160, 'rgba(20,16,28,.85)', 0);
+    [['Move', '← →  or  A D'], ['Jump', '↑  or  W'], ['Shoot', 'Space  or  J'], ['Pause', 'P  or  Esc']].forEach(function (r, i) {
+      text(r[0], 320, y + i * 34, 28, '#ffd766', 'left'); text(r[1], 460, y + i * 34, 28, '#fff8e6', 'left');
+    });
+  }
+  var screens = {
+    title: function () {
+      sky(0); ground(-10, 970); goat(72, G, 1.2); thistle(890, G); beetle(800, G);
+      text('GOAT RUN', 480, 100, 96, '#ffd766');
+      text('Climb the mountain. Topple Grumblecrag.', 480, 180, 30);
+      controls(255);
+      text('Press Enter', 480, 486, 44);
+    },
+    play: function () { level(); hud(3, '400'); },
+    hurt: function () {
+      sky(60); ground(-10, 970); ledge(500, 340, 150); flag(150, true); goat(250, G); beetle(760, G);
+      c.setLineDash([12, 9]); c.beginPath(); c.arc(256, 402, 60, 0, Math.PI * 2); c.strokeStyle = '#fff8e6'; c.lineWidth = 5; c.stroke(); c.setLineDash([]);
+      text('Safe for 2 seconds', 256, 310, 28);
+      hud(2, '400');
+    },
+    boss: function () { arena(); hud(2, '2,400', .4); },
+    paused: function () {
+      level(); hud(3, '400'); dim(.7);
+      text('PAUSED', 480, 140, 80, '#ffd766'); controls(240);
+      text('Press P or Esc to resume', 480, 450, 34);
+    },
+    won: function () {
+      sky(300); ground(-10, 970);
+      [[640, 0, 1.4], [710, 0, 1.9], [780, 0, 1.2], [700, -40, 1.3]].forEach(function (r) {
+        at(r[0], G - 24 + r[1], [r[2], r[2]], function () { shape([[-22, 12], [-18, -14], [4, -20], [22, -6], [18, 14]], '#958aa0', 3); });
+      });
+      goat(705, 362, 1.4, -1); flag(850, true);
+      text('SUMMIT REACHED!', 480, 130, 68, '#ffd766');
+      text('Final score 7,400', 360, 230, 40);
+      text('Press Enter to play again', 360, 300, 34);
+    },
+    lost: function () {
+      level(); dim(.78);
+      text('OUT OF LIVES', 480, 170, 76, '#ff9b85');
+      text('Final score 1,300', 480, 280, 40);
+      text('Press Enter to try again', 480, 360, 34);
+    }
+  };
+  var icons = {
+    goat: function () { goat(75, 100); }, bolt: function () { bolt(92, 55, 1.8); },
+    beetle: function () { beetle(84, 90, 1.3); }, thistle: function () { thistle(80, 102, 1.1); },
+    seed: function () { seed(80, 55, 2); }, golem: function () { golem(80, 106, .45); },
+    rock: function () { rock(68, 55, 1.4); },
+    pit: function () { c.translate(0, -430); box(0, 440, 40, 110, '#6b4a3a'); box(120, 440, 40, 110, '#6b4a3a'); pit(40, 120); }
+  };
+  document.querySelectorAll('canvas[data-screen]').forEach(function (el) { c = el.getContext('2d'); screens[el.dataset.screen](); });
+  document.querySelectorAll('canvas[data-icon]').forEach(function (el) { c = el.getContext('2d'); icons[el.dataset.icon](); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goat Run: pixel art mockup (CH-3)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12151f; color: #f2f0e8; font: 16px/1.5 system-ui, sans-serif; }
+  main, header { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  section { margin: 0 0 36px; }
+  p { margin: 8px 0; }
+  a { color: #ffd766; }
+  nav a { display: inline-block; margin: 0 14px 6px 0; padding: 4px 0; }
+  canvas { image-rendering: pixelated; }
+  .screen { display: block; width: 100%; height: auto; border: 2px solid #4a5270; }
+  .say { color: #c3c8da; font-size: .95rem; }
+  .key { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+  .key li { background: #1c2130; border: 1px solid #4a5270; border-radius: 6px; padding: 8px; font-size: .9rem; overflow: hidden; }
+  .key canvas { display: block; margin: 0 auto 6px; max-width: 100%; height: auto; background: #2f3362; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 0; list-style: none; font-size: .85rem; }
+  .swatches i { display: block; height: 32px; border: 1px solid #c3c8da; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Goat Run: pixel art mockup</h1>
+  <p>CH-3. Still pictures of what a player will see; nothing here is playable. Every mark is a <code>fillRect</code> on a 320×180 grid (one art pixel = 3×3 canvas pixels), 16 colours, original art and font. The game still needs a keyboard; on a phone, turn it sideways to see the pictures larger.</p>
+  <nav aria-label="Screens">
+    <a href="#title">Title</a><a href="#play">Playing</a><a href="#safe">Lost a life</a><a href="#boss">Boss</a><a href="#angry">Angry boss</a><a href="#paused">Paused</a><a href="#won">Won</a><a href="#lost">Lost</a><a href="#key">Sprites</a><a href="#font">Font</a><a href="#palette">Palette</a>
+  </nav>
+</header>
+<main>
+  <section id="title"><h2>1. Title</h2><canvas class="screen" data-screen="title" width="960" height="540" role="img" aria-label="Title screen in pixel art: Goat Run, the goat, a beetle and a thistle, the controls, and Press Enter."></canvas></section>
+  <section id="play"><h2>2. Playing</h2><canvas class="screen" data-screen="play" width="960" height="540" role="img" aria-label="Playing: goat-head lives and score at the top; the goat shoots bolts; beetles walk; a thistle on a ledge lobs seeds; a stone block, a pit with striped edges and spikes, and a raised flag."></canvas>
+    <p class="say">Banded sunset sky, square-edged sun, two ranges of stepped snow peaks. Words and rules are unchanged.</p></section>
+  <section id="safe"><h2>3. After losing a life</h2><canvas class="screen" data-screen="safe" width="960" height="540" role="img" aria-label="The goat stands inside a dashed pixel frame with the words Safe for 2 seconds; one of three lives is crossed out."></canvas>
+    <p class="say">A steady dashed frame replaces the round ring. A lost life is a cross.</p></section>
+  <section id="boss"><h2>4. Boss: Grumblecrag, calm</h2><canvas class="screen" data-screen="boss" width="960" height="540" role="img" aria-label="Boss arena: the stone golem with square yellow eyes and a flat mouth throws rocks at the jumping goat; the gate is shut on the left."></canvas></section>
+  <section id="angry"><h2>5. Boss: Grumblecrag, angry (below half health)</h2><canvas class="screen" data-screen="angry" width="960" height="540" role="img" aria-label="The golem now has slanted brows, red eyes and an open jagged mouth; the label reads Grumblecrag angry."></canvas>
+    <p class="say">The faces differ in shape (brows, open jagged mouth), not only in colour.</p></section>
+  <section id="paused"><h2>6. Paused</h2><canvas class="screen" data-screen="paused" width="960" height="540" role="img" aria-label="Paused: the level dimmed behind the word Paused, the controls, and Press P or Escape to resume."></canvas></section>
+  <section id="won"><h2>7. Won</h2><canvas class="screen" data-screen="won" width="960" height="540" role="img" aria-label="Summit reached: the goat stands on a pile of rocks by a raised flag; final score 7,400; press Enter to play again."></canvas></section>
+  <section id="lost"><h2>8. Lost</h2><canvas class="screen" data-screen="lost" width="960" height="540" role="img" aria-label="Out of lives, final score 1,300, press Enter to try again."></canvas></section>
+  <section id="key"><h2>Sprites, enlarged</h2><p>Each differs by shape and outline, not colour alone. Left-facing goat and right-facing beetle are mirrored grids. There are no pickups in the game.</p><ul class="key" id="sheet"></ul></section>
+  <section id="font"><h2>Pixel font (5×7, capitals, dark drop shadow)</h2><canvas class="screen" data-font width="486" height="135" role="img" aria-label="The pixel font: letters A to Z, digits, punctuation and arrows."></canvas></section>
+  <section id="palette"><h2>Palette (16 colours)</h2><ul class="swatches" id="swatches"></ul></section>
+</main>
+<script>
+(function () {
+'use strict';
+const SPRITES = {
+  goatStand: [
+    '..............kkkkk...........',
+    '............kkoooook..........',
+    '...........kooooooook.........',
+    '..........koookkkkoook.kk.....',
+    '..........kook....koooktwk....',
+    '..........kook...kwwoowwk.....',
+    '...........kok..kkwwwoowwkk...',
+    '............k..ktwwwwwwwwwwk..',
+    '..............kttwwwwwkkwwwwk.',
+    '...............ktwwwwwkkwwwwwk',
+    '...............kwwwwwwwwwwwwwk',
+    '...............kwwwwwwwwwwttk.',
+    '.kk..........kkwwwwwwwwwttkk..',
+    'kwwk........krrrrrrrrrkkttk...',
+    'kwwwkkkkkkkkkwrrrrrrrrkktk....',
+    '.kwwwwwwwwwwwwwwrrrrrk..k.....',
+    '..kwwwwwwwwwwwwwwrrkk.........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..ktwwwwwwwwwwwwwwtk..........',
+    '...kttwwtttttttwwttk..........',
+    '...kwwkttkkkkwwkttk...........',
+    '...kwwkttk..kwwkttk...........',
+    '...kwwkttk..kwwkttk...........',
+    '...kddkddk..kddkddk...........',
+    '...kddkddk..kddkddk...........',
+    '....kk.kk....kk.kk............',
+  ],
+  goatWalk1: [
+    '..............kkkkk...........',
+    '............kkoooook..........',
+    '...........kooooooook.........',
+    '..........koookkkkoook.kk.....',
+    '..........kook....koooktwk....',
+    '..........kook...kwwoowwk.....',
+    '...........kok..kkwwwoowwkk...',
+    '............k..ktwwwwwwwwwwk..',
+    '..............kttwwwwwkkwwwwk.',
+    '...............ktwwwwwkkwwwwwk',
+    '...............kwwwwwwwwwwwwwk',
+    '...............kwwwwwwwwwwttk.',
+    '.kk..........kkwwwwwwwwwttkk..',
+    'kwwk........krrrrrrrrrkkttk...',
+    'kwwwkkkkkkkkkwrrrrrrrrkktk....',
+    '.kwwwwwwwwwwwwwwrrrrrk..k.....',
+    '..kwwwwwwwwwwwwwwrrkk.........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..ktwwwwwwwwwwwwwwtk..........',
+    '...kttwwtttttttwwttk..........',
+    '..kwwkkkttkkwwkkkttk..........',
+    '.kwwk...kttkwwk..kttk.........',
+    '.kwwk...kttwwk...kttk.........',
+    'kddk....kddddk...kddk.........',
+    'kddk....kddddk...kddk.........',
+    '.kk......kkkk.....kk..........',
+  ],
+  goatWalk2: [
+    '..............kkkkk...........',
+    '............kkoooook..........',
+    '...........kooooooook.........',
+    '..........koookkkkoook.kk.....',
+    '..........kook....koooktwk....',
+    '..........kook...kwwoowwk.....',
+    '...........kok..kkwwwoowwkk...',
+    '............k..ktwwwwwwwwwwk..',
+    '..............kttwwwwwkkwwwwk.',
+    '...............ktwwwwwkkwwwwwk',
+    '...............kwwwwwwwwwwwwwk',
+    '...............kwwwwwwwwwwttk.',
+    '.kk..........kkwwwwwwwwwttkk..',
+    'kwwk........krrrrrrrrrkkttk...',
+    'kwwwkkkkkkkkkwrrrrrrrrkktk....',
+    '.kwwwwwwwwwwwwwwrrrrrk..k.....',
+    '..kwwwwwwwwwwwwwwrrkk.........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..ktwwwwwwwwwwwwwwtk..........',
+    '...kttwwtttttttwwttk..........',
+    '....kwwttkkkkkwwttk...........',
+    '....kwwttk...kwwttk...........',
+    '....kwwttk...kwwttk...........',
+    '....kddddk...kddddk...........',
+    '....kddddk...kddddk...........',
+    '.....kkkk.....kkkk............',
+  ],
+  goatJump: [
+    '..............kkkkk...........',
+    '............kkoooook..........',
+    '...........kooooooook.........',
+    '..........koookkkkoook.kk.....',
+    '..........kook....koooktwk....',
+    '..........kook...kwwoowwk.....',
+    '...........kok..kkwwwoowwkk...',
+    '............k..ktwwwwwwwwwwk..',
+    '..............kttwwwwwkkwwwwk.',
+    '...............ktwwwwwkkwwwwwk',
+    '...............kwwwwwwwwwwwwwk',
+    '...............kwwwwwwwwwwttk.',
+    '.kk..........kkwwwwwwwwwttkk..',
+    'kwwk........krrrrrrrrrkkttk...',
+    'kwwwkkkkkkkkkwrrrrrrrrkktk....',
+    '.kwwwwwwwwwwwwwwrrrrrk..k.....',
+    '..kwwwwwwwwwwwwwwrrkk.........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..kwwwwwwwwwwwwwwwwk..........',
+    '..ktwwwwwwwwwwwwwwtk..........',
+    '..kkttwwtttttttwwttk..........',
+    'kkwwkkkttkkkkwwkkttk..........',
+    'wwkkkttkk....kwwkkttk.........',
+    'ddkkddk.......kddkkddk........',
+    'ddkkddk.......kddkkddk........',
+    'kk..kk.........kk..kk.........',
+    '..............................',
+  ],
+  beetle1: [
+    '............k.....k.......',
+    '......k....kyk...kyk......',
+    '.....kyk...kyyk..kyk......',
+    '.....kyk..kykkkkkyyk....k.',
+    '....kyyykkkkvvvvvkkk...kyk',
+    '....kyyykvvvvvvvvvvvk.kyk.',
+    '..kkkkykvvpppvvvvvvvvkyyk.',
+    '.kddddkvvvpvvvvvvvvvvvkyk.',
+    'kddddddkvvvvvvvvvvvvvvvkk.',
+    'ddwwddddkvvvvvvvvvvvvvvvk.',
+    'ddwkddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkdddddddddddddddvk',
+    'dkdkdddkkkkkkkkkkkkkkkkkk.',
+    'kdkdddk...................',
+    '.kkkkk.kk....kk.....kk....',
+    '......kk....kk.....kk.....',
+    '......kk....kk.....kk.....',
+  ],
+  beetle2: [
+    '............k.....k.......',
+    '......k....kyk...kyk......',
+    '.....kyk...kyyk..kyk......',
+    '.....kyk..kykkkkkyyk....k.',
+    '....kyyykkkkvvvvvkkk...kyk',
+    '....kyyykvvvvvvvvvvvk.kyk.',
+    '..kkkkykvvpppvvvvvvvvkyyk.',
+    '.kddddkvvvpvvvvvvvvvvvkyk.',
+    'kddddddkvvvvvvvvvvvvvvvkk.',
+    'ddwwddddkvvvvvvvvvvvvvvvk.',
+    'ddwkddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkvvvvvvvvvvvvvvvk.',
+    'ddddddddkdddddddddddddddvk',
+    'dkdkdddkkkkkkkkkkkkkkkkkk.',
+    'kdkdddk...................',
+    '.kkkkk....kk....kk....kk..',
+    '.........kk....kk....kk...',
+    '.........kk....kk....kk...',
+  ],
+  thistle: [
+    '.........kk.........',
+    '........kppk........',
+    '...kkkkkppppkkkkk...',
+    '..kppppkppppkppppk..',
+    '...kppppppppppppk...',
+    '...kppppppppppppk...',
+    '...kppwwppppwwppk...',
+    '.kkpppwkwppwkwpppkk.',
+    'kppppppppppppppppppk',
+    'kpppppppkkkkpppppppk',
+    '.kkppppkkkkkkppppkk.',
+    '...kpppkkkkkkpppk...',
+    '...kppppkkkkppppk...',
+    '...kppppppppppppk...',
+    '..kppppkppppkppppk..',
+    '.k.kkkkkppppkkkkk...',
+    'kgkk....kppk....k...',
+    '.kggk....kk...kkgk..',
+    '..kggkk..ee..kggk...',
+    '..kggggkkeekkgggk...',
+    '.kgggggggkkggggggk..',
+    '..kkgggggkggggggk...',
+    '....kkkkgkggkkkk....',
+    '........kkkk........',
+  ],
+  golemCalm: [
+    '............................kkkkkkk.................................',
+    '...........................klllllllkkkkkkk..........................',
+    '.........................kkllllllgggggglllk.........................',
+    '.......................kklllllllllleellllllk........................',
+    '......................klllllllllllllllllllllk.......................',
+    '.....................klllllllllllllllllllllllk......................',
+    '....................klllllllllllllllllllllllllk.....................',
+    '....................kllllllllllllllllllllllllllk....................',
+    '....................kllllyyyyylllllllyyyyyllllllk...................',
+    '....................kllllyyyyylllllllyyyyyllllllk...................',
+    '....................kllllyykkylllllllykkyyllllllk...................',
+    '....................kllllyyyyylllllllyyyyylllllk....................',
+    '....................kllllllllllllllllllllllllllkk...................',
+    '....................kklllllllllllllllllllllllllkmk..................',
+    '...................kmklllllllllllllllllllllllllkmmk.................',
+    '..................kmmklllllllllllllllllllllllllkmmmk................',
+    '.................kmmmklllllllllllllllllllllllllkmmmmk...............',
+    '................kmmmmkllllllkkkkkkkkkkkkllllllkmmmmmmk..............',
+    '...............kmmmmlkllllllllllllllllllllllllkmmmmmmmk.............',
+    '..............kmmmmlllklllllllllllllllllllllllkmmmmmmmmk............',
+    '............kkmmmmlllllkkkllllllllllllllllllkkmmmmmmmmmk............',
+    '...........kggggmlllllllllkkklllllllllllkkkkmmmmmmmmmmmmk...........',
+    '.........k.kmeemmllllllllllmmkkkllllkkkkmmmmmmmmmmmmmgggmk..........',
+    '........kmkmmmmmllllllllllmmmmmmkkkkmmmmmmmmmmmmmmmmgggggkk.........',
+    '.......kmmmkmmmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmememkmmk........',
+    '......kmmmmmkmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmk.......',
+    '.....kmmmmmmkllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmk......',
+    '....kmmmmmmmmkllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmk.....',
+    '...kmmmmmmmmmmkmlllllmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmk....',
+    '..kmmmmmmmmmmmkmmmmlmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk...',
+    '.kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmk..',
+    'kmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmkkmmmmmmkmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkkmmmmmkmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmmmmmmmkmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'mmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.kmmmmmmmmmm',
+    'kkkkkkkkkkk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkk..kkkkkkkkkkk',
+    'mmmmmmmmmmk..kkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkkmmk..kmmmmmmmmmm',
+    'mmmmmmmmmmk...kmkkkkkkkmmmmmmmmmmmmmmmmmmmkkkkkmmmmmmmmk.kmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmkkkkkkkmmmmmmmkkkkkmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmkkkkkkkk.kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmk........kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmk.kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmk..kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'kmmmmmmmmk..kmmmmmmmmmmmmmmmmmk......kmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    '.kkkmmmmk...kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmk.kmmmmkkkk.',
+    '....kkkk....kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk.kkkk.....',
+    '............kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk..........',
+    '.............kkkkkkkkkkkkkkkkkk.......kkkkkkkkkkkkkkkkkkk...........',
+  ],
+  golemAngry: [
+    '............................kkkkkkk.................................',
+    '...........................klllllllkkkkkkk..........................',
+    '.........................kkllllllgggggglllk.........................',
+    '.......................kklllllllllleellllllk........................',
+    '......................klllllllllllllllllllllk.......................',
+    '.....................klllkkllllllllllllllkkllk......................',
+    '....................kllllkkkkllllllllllkkkklllk.....................',
+    '....................kllllllkkkkllllllkkkkllllllk....................',
+    '....................kllllllllkkkllllkkklllllllllk...................',
+    '....................klllllrllllllllllllllrllllllk...................',
+    '....................klllllrrrllllllllllrrrllllllk...................',
+    '....................klllllrrkrrllllllrrkrrlllllk....................',
+    '....................kllllllrrrrllllllrrrrllllllkk...................',
+    '....................kklllllllllllllllllllllllllkmk..................',
+    '...................kmklllllllllllllllllllllllllkmmk.................',
+    '..................kmmklllllkkkkkkkkkkkkkkllllllkmmmk................',
+    '.................kmmmklllllkwkkwwkkwwkkwkllllllkmmmmk...............',
+    '................kmmmmklllllkkkkkkkkkkkkkklllllkmmmmmmk..............',
+    '...............kmmmmlklllllkkwwkkwwkkwwkklllllkmmmmmmmk.............',
+    '..............kmmmmlllklllllkkkkkkkkkkkkllllllkmmmmmmmmk............',
+    '............kkmmmmlllllkkkllllllllllllllllllkkmmmmmmmmmk............',
+    '...........kggggmlllllllllkkklllllllllllkkkkmmmmmmmmmmmmk...........',
+    '.........k.kmeemmllllllllllmmkkkllllkkkkmmmmmmmmmmmmmgggmk..........',
+    '........kmkmmmmmllllllllllmmmmmmkkkkmmmmmmmmmmmmmmmmgggggkk.........',
+    '.......kmmmkmmmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmememkmmk........',
+    '......kmmmmmkmllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmk.......',
+    '.....kmmmmmmkllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmk......',
+    '....kmmmmmmmmkllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmk.....',
+    '...kmmmmmmmmmmkmlllllmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmk....',
+    '..kmmmmmmmmmmmkmmmmlmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk...',
+    '.kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmk..',
+    'kmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmkkmmmmmmkmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmkmmmmmmmmmmmmmmmkkmmmmmkmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmmmmmmmkmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'kmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'mmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    'mmmmmmmmmmk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.kmmmmmmmmmm',
+    'kkkkkkkkkkk.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkk..kkkkkkkkkkk',
+    'mmmmmmmmmmk..kkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkkmmk..kmmmmmmmmmm',
+    'mmmmmmmmmmk...kmkkkkkkkmmmmmmmmmmmmmmmmmmmkkkkkmmmmmmmmk.kmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmkkkkkkkmmmmmmmkkkkkmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmkkkkkkkk.kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'mmmmmmmmmmmk.kmmmmmmmmmmmmmmmk........kmmmmmmmmmmmmmmmmkkmmmmmmmmmmm',
+    'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmmkkmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmmk.kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmkmmmmmmmmmmmk',
+    'kmmmmmmmmmk..kmmmmmmmmmmmmmmmmk.......kmmmmmmmmmmmmmmmmmkmmmmmmmmmmk',
+    'kmmmmmmmmk..kmmmmmmmmmmmmmmmmmk......kmmmmmmmmmmmmmmmmmmkkmmmmmmmmmk',
+    '.kkkmmmmk...kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmk.kmmmmkkkk.',
+    '....kkkk....kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk.kkkk.....',
+    '............kmmmmmmmmmmmmmmmmmmk.....kmmmmmmmmmmmmmmmmmmmk..........',
+    '.............kkkkkkkkkkkkkkkkkk.......kkkkkkkkkkkkkkkkkkk...........',
+  ],
+  rock: [
+    '...k.......k......',
+    '..kokkk..kkok.....',
+    '.koooookkoook.....',
+    'koootoooooook.wwww',
+    'kootttooooook.....',
+    'oottttooooook.....',
+    'ooottokoooook.....',
+    'oooooookooook.wwww',
+    'ooooooookoook.....',
+    'koooooookoook.....',
+    'kooooookoooook....',
+    'kooooooooooookwwww',
+    '.kooooooooook.....',
+    '..kkooooookk......',
+    '....kkookk........',
+  ],
+  seed: [
+    'k...k...k',
+    '.k.kkk.k.',
+    '..kgggk..',
+    '.kgwgggk.',
+    'kkggggekk',
+    '.kgggeek.',
+    '..kgeek..',
+    '.k.kkk.k.',
+    'k...k...k',
+  ],
+  bolt: [
+    '.........kk.....',
+    '........kyykk...',
+    'w.ww.wkkyywwyykk',
+    '........kyykk...',
+    '.........kk.....',
+  ],
+  flagDown: [
+    'kyyk............',
+    'kyyk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '..kmkkk.........',
+    '..kmmmmkkk......',
+    '..kmmmmmmmkkk...',
+    '..kmmmmmmmmmmkkk',
+    '..kmmmmmmmmmmmmm',
+    '..kmmmmmmmmmmmkk',
+    '..kmmmmmmmmkkk..',
+    '..kmmmmmmkk.....',
+    '..kmmmmkk.......',
+    '..kmkkk.........',
+    '.ktk............',
+    '.ktk............',
+  ],
+  flagUp: [
+    'kyyk............',
+    'kyyk............',
+    '.ktk............',
+    '..kgkkk.........',
+    '..kggggkkk......',
+    '..kgggggggkkk...',
+    '..kgggwwgggggkkk',
+    '..kggwwwwggggggg',
+    '..kgggwwggggggkk',
+    '..kggggggggkkk..',
+    '..kggggggkk.....',
+    '..kggggkk.......',
+    '..kgkkk.........',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+    '.ktk............',
+  ],
+  head: [
+    '.kkk.........',
+    'koook........',
+    'ookook..k....',
+    'ok.kookktk...',
+    'k...kwwwwk...',
+    '...kwwwwwwk..',
+    '..ktwwwkwwwk.',
+    '...kwwwwwwwwk',
+    '...krrrwwwtk.',
+    '....krrrktk..',
+    '.....kkktk...',
+    '........k....',
+  ],
+  cross: [
+    'kk.....kk',
+    'klk...klk',
+    '.klk.klk.',
+    '..klklk..',
+    '...klk...',
+    '..klklk..',
+    '.klk.klk.',
+    'klk...klk',
+    'kk.....kk',
+  ],
+  boulder: [
+    '.......kkk......',
+    '....kkkmmmk.....',
+    '..kkmmmmmmmkk...',
+    '.kmmllllmmmmmk..',
+    '.kmllllmmmmmmmk.',
+    '.kmmmmmmmmmmmmmk',
+    '.kmmmmmmmmmmmmmk',
+    'kmmmmmmmmmmmmmmk',
+    'kmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmk.',
+    'kmmmmmmmmmmmmmk.',
+    '.kkkkkkkkkkkkk..',
+  ],
+};
+const FONT = {
+  "0": '.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+  "1": '..#../.##../..#../..#../..#../..#../.###.',
+  "2": '.###./#...#/....#/...#./..#../.#.../#####',
+  "3": '####./....#/....#/.###./....#/....#/####.',
+  "4": '...#./..##./.#.#./#..#./#####/...#./...#.',
+  "5": '#####/#..../####./....#/....#/#...#/.###.',
+  "6": '.###./#..../#..../####./#...#/#...#/.###.',
+  "7": '#####/....#/...#./..#../.#.../.#.../.#...',
+  "8": '.###./#...#/#...#/.###./#...#/#...#/.###.',
+  "9": '.###./#...#/#...#/.####/....#/....#/.###.',
+  "A": '.###./#...#/#...#/#####/#...#/#...#/#...#',
+  "B": '####./#...#/#...#/####./#...#/#...#/####.',
+  "C": '.####/#..../#..../#..../#..../#..../.####',
+  "D": '####./#...#/#...#/#...#/#...#/#...#/####.',
+  "E": '#####/#..../#..../####./#..../#..../#####',
+  "F": '#####/#..../#..../####./#..../#..../#....',
+  "G": '.####/#..../#..../#..##/#...#/#...#/.####',
+  "H": '#...#/#...#/#...#/#####/#...#/#...#/#...#',
+  "I": '#####/..#../..#../..#../..#../..#../#####',
+  "J": '..###/...#./...#./...#./...#./#..#./.##..',
+  "K": '#...#/#..#./#.#../##.../#.#../#..#./#...#',
+  "L": '#..../#..../#..../#..../#..../#..../#####',
+  "M": '#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#',
+  "N": '#...#/##..#/##..#/#.#.#/#..##/#..##/#...#',
+  "O": '.###./#...#/#...#/#...#/#...#/#...#/.###.',
+  "P": '####./#...#/#...#/####./#..../#..../#....',
+  "Q": '.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',
+  "R": '####./#...#/#...#/####./#.#../#..#./#...#',
+  "S": '.####/#..../#..../.###./....#/....#/####.',
+  "T": '#####/..#../..#../..#../..#../..#../..#..',
+  "U": '#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+  "V": '#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+  "W": '#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',
+  "X": '#...#/#...#/.#.#./..#../.#.#./#...#/#...#',
+  "Y": '#...#/#...#/.#.#./..#../..#../..#../..#..',
+  "Z": '#####/....#/...#./..#../.#.../#..../#####',
+  " ": '...../...../...../...../...../...../.....',
+  ".": '...../...../...../...../...../.##../.##..',
+  ",": '...../...../...../...../.##../..#../.#...',
+  "!": '..#../..#../..#../..#../..#../...../..#..',
+  "·": '...../...../...../..#../...../...../.....',
+  "←": '...../..#../.#.../#####/.#.../..#../.....',
+  "→": '...../..#../...#./#####/...#./..#../.....',
+  "↑": '..#../.###./#.#.#/..#../..#../..#../..#..',
+};
+// Everything below is embedded in the mockup. All coordinates are art pixels (1 = 3 canvas px).
+const PAL = { k:'#14101c', w:'#fff8e6', t:'#d8cbaa', o:'#8a6450', d:'#4f3540', r:'#d83a3a', y:'#ffd23f', s:'#e79a78',
+  g:'#78b450', e:'#3f7a4a', p:'#e2609a', v:'#7b3f8c', l:'#c9c5d6', m:'#8d8598', u:'#5b5788', n:'#2f3362' };
+const P = 3, W = 320, H = 180, G = 147;
+let c, calls = 0;
+function R(x, y, w, h, key) { c.fillStyle = PAL[key]; c.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P); calls++; }
+// Draws a grid with its top left at (x, y); same-colour runs become one fillRect.
+function sprite(name, x, y, flip, k = 1) {
+  const rows = SPRITES[name];
+  rows.forEach((row, j) => {
+    const line = flip ? [...row].reverse().join('') : row;
+    for (let i = 0; i < line.length;) {
+      let n = 1; while (line[i + n] === line[i]) n++;
+      if (line[i] !== '.') R(x + i * k, y + j * k, n * k, k, line[i]);
+      i += n;
+    }
+  });
+}
+// Centre and feet, so the art lines up with the hitboxes.
+function stand(name, cx, feet, flip, k = 1) { const s = SPRITES[name]; sprite(name, Math.round(cx - s[0].length * k / 2), feet - s.length * k, flip, k); }
+
+const textWidth = (s, k = 1) => (s.length * 6 - 1) * k;
+function glyphs(s, x, y, k, key) {
+  [...s.toUpperCase()].forEach((ch, n) => {
+    const g = FONT[ch]; if (!g) throw new Error('no glyph ' + ch);
+    g.split('/').forEach((row, j) => {
+      for (let i = 0; i < 5;) {
+        if (row[i] !== '#') { i++; continue; }
+        let m = 1; while (row[i + m] === '#') m++;
+        R(x + (n * 6 + i) * k, y + j * k, m * k, k, key); i += m;
+      }
+    });
+  });
+}
+// y is the middle of the line.
+function text(s, x, y, k = 1, key = 'w', align = 'center') {
+  const w = textWidth(s, k), left = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x), top = Math.round(y - 3.5 * k);
+  const d = Math.max(1, Math.round(k / 2));
+  glyphs(s, left + d, top + d, k, 'k');
+  glyphs(s, left, top, k, key);
+}
+function panel(x, y, w, h) { R(x, y + 1, w, h - 2, 'k'); R(x + 1, y, w - 2, h, 'k'); R(x + 2, y + 1, w - 4, 1, 'u'); R(x + 2, y + h - 2, w - 4, 1, 'u'); R(x + 1, y + 2, 1, h - 4, 'u'); R(x + w - 2, y + 2, 1, h - 4, 'u'); }
+
+function sky(cam) {
+  // Flat bands, joined by thin stripes of the next colour.
+  R(0, 0, W, 48, 'n'); R(0, 48, W, 30, 'v'); R(0, 78, W, 24, 'p'); R(0, 102, W, H - 102, 's');
+  [[48, 'v', 'n'], [78, 'p', 'v'], [102, 's', 'p']].forEach(([y, below, above]) => { R(0, y - 4, W, 1, below); R(0, y - 2, W, 1, below); R(0, y + 1, W, 1, above); });
+  // Square-edged sun.
+  R(292, 50, 14, 22, 'y'); R(288, 54, 22, 14, 'y'); R(290, 52, 18, 18, 'y'); R(294, 54, 6, 3, 'w'); R(292, 57, 3, 5, 'w');
+  [[0.1, 80, 'u', 113, 0], [0.25, 108, 'n', 87, 40]].forEach(([speed, top, key, span, off]) => {
+    const shift = Math.round(cam * speed + off), first = Math.floor(shift / span) - 1;
+    for (let i = first; i < first + Math.ceil(W / span) + 3; i++) {
+      const mid = i * span - shift + Math.round(span / 2), tip = top - (Math.abs(i) % 2 ? 20 : 0);
+      for (let y = tip, n = 0; y < G; y += 3, n++) R(mid - 3 - n * 4, y, 6 + n * 8, 3, key);
+      // snow cap with a ragged lower edge
+      for (let n = 0; n < 4; n++) R(mid - 3 - n * 4, tip + n * 3, 6 + n * 8, 3, 'l');
+      [-13, -3, 8].forEach((dx, n) => R(mid + dx, tip + 12, 5, n === 1 ? 5 : 3, 'l'));
+      R(mid - 3, tip, 3, 6, 'w');
+    }
+  });
+}
+function ground(x0, x1) {
+  R(x0, G, x1 - x0, H - G, 'o');
+  R(x0, G, x1 - x0, 1, 'k'); R(x0, G + 1, x1 - x0, 3, 'g'); R(x0, G + 4, x1 - x0, 1, 'e'); R(x0, G + 5, x1 - x0, 1, 'k');
+  for (let x = x0 + 2; x < x1 - 3; x += 9) R(x, G + 4, 2, 2, 'e');
+  for (let x = x0 + 8, n = 0; x < x1 - 10; x += 25, n++) {
+    const y = G + (n % 2 ? 20 : 12); R(x + 1, y, 7, 1, 't'); R(x, y + 1, 9, 3, 'd'); R(x + 1, y + 4, 7, 1, 'k');
+    R(x + 15, y + (n % 2 ? -9 : 9), 3, 2, 'd');
+  }
+  R(x0, G, 1, H - G, 'k'); R(x1 - 1, G, 1, H - G, 'k');
+}
+function pit(x0, x1) {
+  R(x0, G, x1 - x0, H - G, 'k');
+  const n = Math.max(1, Math.floor((x1 - x0) / 7)), w = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) { const m = x0 + Math.floor(i * w + w / 2); [1, 1, 3, 3, 5, 5].forEach((s, j) => R(m - (s >> 1), H - 12 + j * 2, s, 2, j < 2 ? 'w' : 'l')); }
+  [x0 - 10, x1].forEach((e) => {
+    R(e, G, 10, 6, 'y');
+    for (let j = 1; j < 5; j++) for (let i = 0; i < 10; i++) if ((i + j) % 5 < 2) R(e + i, G + j, 1, 1, 'k');
+    R(e, G, 10, 1, 'k'); R(e, G + 5, 10, 1, 'k');
+  });
+}
+function block(x, y, w, h) {
+  R(x, y, w, h, 'k'); R(x + 1, y + 1, w - 2, h - 2, 'm'); R(x + 1, y + 1, w - 2, 3, 'l');
+  for (let j = y + 9, n = 0; j < y + h - 1; j += 8, n++) { R(x + 1, j, w - 2, 1, 'u'); for (let i = x + (n % 2 ? 7 : 14); i < x + w - 2; i += 14) R(i, j - 5, 1, 5, 'u'); }
+}
+function ledge(x, y, w) {
+  R(x, y, w, 7, 'k'); R(x + 1, y + 1, w - 2, 2, 'g'); R(x + 1, y + 3, w - 2, 1, 'e'); R(x + 1, y + 4, w - 2, 2, 'o');
+  for (let i = x + 6; i < x + w - 4; i += 12) { R(i, y + 3, 2, 2, 'e'); R(i + 6, y + 5, 2, 1, 'd'); }
+}
+function gate(x) {
+  R(x, 50, 13, G - 50, 'k'); R(x + 1, 51, 11, G - 51, 'u'); R(x + 1, 51, 3, G - 51, 'm');
+  for (let y = 62; y < G; y += 16) { R(x + 1, y, 11, 2, 'k'); R(x + 5, y + 6, 2, 2, 'l'); }
+  R(x - 2, 46, 17, 5, 'k'); R(x - 1, 47, 15, 3, 'l');
+}
+function flag(x, up) { sprite(up ? 'flagUp' : 'flagDown', x - 2, G - 34); }
+function safeFrame(cx, feet) {
+  const x = Math.round(cx) - 18, y = feet - 32, w = 36, h = 34;
+  for (let i = 0; i < w; i += 7) { R(x + i, y, Math.min(4, w - i), 1, 'w'); R(x + i, y + h - 1, Math.min(4, w - i), 1, 'w'); }
+  for (let j = 0; j < h; j += 7) { R(x, y + j, 1, Math.min(4, h - j), 'w'); R(x + w - 1, y + j, 1, Math.min(4, h - j), 'w'); }
+}
+function hud(lives, score, boss) {
+  panel(4, 4, 82, 19); text('LIVES', 9, 13, 1, 'w', 'left');
+  for (let i = 0; i < 3; i++) i < lives ? sprite('head', 41 + i * 14, 7) : sprite('cross', 43 + i * 14, 9);
+  const s = 'SCORE ' + score.toLocaleString('en-US'); panel(234, 4, 82, 19); text(s, 311, 13, 1, 'w', 'right');
+  if (boss !== undefined) {
+    panel(77, 26, 166, 23); text(boss < .5 ? 'GRUMBLECRAG · ANGRY' : 'GRUMBLECRAG', 160, 33);
+    R(83, 39, 154, 7, 'w'); R(84, 40, 152, 5, 'd'); R(84, 40, Math.round(152 * boss), 5, 'r'); R(84, 40, Math.round(152 * boss), 1, 's');
+    R(159, 38, 2, 9, 'w');
+  }
+}
+function veil(a) { c.globalAlpha = a; R(0, 0, W, H, 'k'); c.globalAlpha = 1; }
+function controls(y) {
+  panel(50, y - 9, 220, 52);
+  [['Move', '← →  or  A D'], ['Jump', '↑  or  W'], ['Shoot', 'Space  or  J'], ['Pause', 'P  or  Esc']].forEach((r, i) => {
+    text(r[0], 78, y + i * 11, 1, 'y', 'left'); text(r[1], 140, y + i * 11, 1, 'w', 'left');
+  });
+}
+function level() {
+  sky(300);
+  ground(0, 196); ground(234, 320); pit(196, 234);
+  block(92, G - 20, 40, 20); ledge(120, 90, 72);
+  flag(18, true);
+  stand('goatWalk1', 56, G, false);
+  sprite('bolt', 74, G - 16); sprite('bolt', 120, G - 16);
+  stand('beetle1', 164, G, false); stand('beetle2', 262, G, true);
+  stand('thistle', 172, 90);
+  sprite('seed', 137, 62); sprite('seed', 98, 78);
+}
+function arena(share) {
+  sky(4480); ground(0, 320); gate(2);
+  stand('goatJump', 88, G - 26, false); sprite('bolt', 108, G - 40); sprite('bolt', 158, G - 40);
+  stand(share < .5 ? 'golemAngry' : 'golemCalm', 248, G, false);
+  sprite('rock', 176, 80); sprite('rock', 128, 108);
+}
+const SCREENS = {
+  title() {
+    sky(0); ground(0, 320); stand('goatStand', 30, G, false); stand('beetle1', 266, G, false); stand('thistle', 298, G);
+    text('GOAT RUN', 160, 30, 5, 'y');
+    text('Climb the mountain. Topple Grumblecrag.', 160, 61);
+    controls(86); panel(84, 152, 152, 24); text('Press Enter', 160, 164, 2);
+  },
+  play() { level(); hud(3, 700); },
+  safe() {
+    sky(1500); ground(0, 320); flag(30, true); stand('goatStand', 46, G, false); safeFrame(46, G);
+    text('Safe for 2 seconds', 62, G - 40); stand('beetle1', 250, G, false); ledge(170, 112, 66); hud(2, 2300);
+  },
+  boss() { arena(.8); hud(3, 2600, .8); },
+  angry() { arena(.34); hud(2, 2600, .34); },
+  paused() { level(); hud(3, 700); veil(.7); text('PAUSED', 160, 46, 4, 'y'); controls(80); text('Press P or Esc to resume', 160, 148); },
+  won() {
+    sky(300); ground(0, 320);
+    [[212, G], [228, G], [243, G], [221, G - 10], [235, G - 10]].forEach(([x, y]) => stand('boulder', x, y, false));
+    stand('goatStand', 228, G - 22, true); flag(282, true);
+    text('SUMMIT REACHED!', 152, 36, 3, 'y'); text('Final score 7,400', 120, 75, 2); text('Press Enter to play again', 120, 100);
+  },
+  lost() {
+    level(); veil(.78); text('OUT OF LIVES', 160, 56, 3, 's'); text('Final score 1,300', 160, 93, 2); text('Press Enter to try again', 160, 122);
+  },
+};
+
+document.querySelectorAll('[data-screen]').forEach((el) => { c = el.getContext('2d'); c.imageSmoothingEnabled = false; SCREENS[el.dataset.screen](); });
+[['Goat: standing', 'goatStand'], ['Goat: walk 1', 'goatWalk1'], ['Goat: walk 2', 'goatWalk2'], ['Goat: jumping', 'goatJump'], ['Goat: facing left', 'goatStand', true],
+  ['Bramble beetle 1', 'beetle1'], ['Bramble beetle 2', 'beetle2'], ['Spitter thistle', 'thistle'], ['Grumblecrag: calm', 'golemCalm'], ['Grumblecrag: angry', 'golemAngry'],
+  ['Your shot', 'bolt'], ['Seed', 'seed'], ['Thrown rock', 'rock'], ['Checkpoint', 'flagDown'], ['Checkpoint reached', 'flagUp'], ['Life', 'head'], ['Lost life', 'cross'], ['Summit rock', 'boulder'],
+].forEach(([label, name, flip]) => {
+  const s = SPRITES[name], k = s[0].length > 40 ? 2 : s.length > 30 ? 3 : 4;
+  const li = document.createElement('li'), el = document.createElement('canvas');
+  el.width = (s[0].length + 2) * k * P; el.height = (s.length + 2) * k * P;
+  el.style.width = el.width / P + 'px'; el.setAttribute('aria-hidden', 'true');
+  c = el.getContext('2d'); sprite(name, k, k, flip, k);
+  li.append(el, label + ' (' + s[0].length + '×' + s.length + ')');
+  document.getElementById('sheet').append(li);
+});
+const f = document.querySelector('[data-font]'); c = f.getContext('2d'); R(0, 0, 162, 45, 'u');
+['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', '0123456789 .,!·←→↑'].forEach((row, i) => text(row, 81, 9 + i * 13));
+Object.entries(PAL).forEach(([key, hex]) => {
+  const li = document.createElement('li'), i = document.createElement('i');
+  i.style.background = hex; li.append(i, key + ' ' + hex); document.getElementById('swatches').append(li);
+});
+})();
+</script>
+</body>
+</html>

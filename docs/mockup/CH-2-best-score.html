@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goat Run: best score mockup (CH-2)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12151f; color: #f2f0e8; font: 16px/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  section { margin: 32px 0; }
+  p { margin: 8px 0; }
+  canvas { display: block; width: 100%; height: auto; border: 2px solid #4a5270; border-radius: 6px; }
+  .say { color: #c3c8da; font-size: .95rem; }
+  code { font-size: .95em; color: #ffd766; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Goat Run: best score</h1>
+  <p>CH-2 mockup. Still pictures, not playable. The only visible change is one line, “Best score N”, on the title, won and lost screens. No new screens, settings or buttons. The game itself needs a keyboard.</p>
+  <section id="title">
+    <h2>1. Title, with a saved best</h2>
+    <canvas data-state='{"status":"title","best":7400}' width="960" height="540" role="img" aria-label="Title, with a saved best. Best score 7,400 is shown."></canvas>
+    <p>The new line sits between the controls and “Press Enter”.</p>
+    <p class="say">Screen reader hears: “Goat Run. Best score 7,400. Press Enter to start.”</p>
+  </section>
+  <section id="first">
+    <h2>2. Title, nothing saved yet</h2>
+    <canvas data-state='{"status":"title","best":0}' width="960" height="540" role="img" aria-label="Title, nothing saved yet. No best score is shown."></canvas>
+    <p>First visit, or a best of 0: no line at all, never “Best score 0”.</p>
+    <p class="say">Screen reader hears: “Goat Run. Press Enter to start.”</p>
+  </section>
+  <section id="won">
+    <h2>3. Won</h2>
+    <canvas data-state='{"status":"won","score":7400,"best":9100}' width="960" height="540" role="img" aria-label="Won. Best score 9,100 is shown."></canvas>
+    <p>Best score goes under the final score. “Press Enter” moves down to make room. Here an earlier run is still the best.</p>
+    <p class="say">Screen reader hears: “You won. Final score 7,400. Best score 9,100. Press Enter to play again.”</p>
+  </section>
+  <section id="lost">
+    <h2>4. Lost, and this run is the new best</h2>
+    <canvas data-state='{"status":"lost","score":1300,"best":1300}' width="960" height="540" role="img" aria-label="Lost, and this run is the new best. Best score 1,300 is shown."></canvas>
+    <p>The best already includes the run that just ended, so both numbers match. There is no “new best” banner.</p>
+    <p class="say">Screen reader hears: “Game over. Final score 1,300. Best score 1,300. Press Enter to try again.”</p>
+  </section>
+  <section id="zero">
+    <h2>5. Lost with no points, nothing saved</h2>
+    <canvas data-state='{"status":"lost","score":0,"best":0}' width="960" height="540" role="img" aria-label="Lost with no points, nothing saved. No best score is shown."></canvas>
+    <p>No best score line.</p>
+    <p class="say">Screen reader hears: “Game over. Final score 0. Press Enter to try again.”</p>
+  </section>
+  <section id="play">
+    <h2>6. Playing (unchanged)</h2>
+    <canvas data-state='{"status":"playing","score":400,"best":7400}' width="960" height="540" role="img" aria-label="Playing (unchanged). No best score is shown."></canvas>
+    <p>No best score during play or on the pause screen.</p>
+  </section>
+  <section>
+    <h2>What is saved, and when it can’t be</h2>
+    <p>One entry in localStorage, <code>goat-run.best-score</code>, holding a whole number such as <code>7400</code>. Nothing else is stored or sent.</p>
+    <p>If saving is blocked or full (private mode, site data off), the screens look the same, with no message or error. The best score shows until the page is closed, then the next visit looks like screen 2.</p>
+    <p class="say">Drawn with the game’s current art. If the pixel art redraw (CH-3) lands first, the same line, wording and order apply in that style.</p>
+  </section>
+</main>
+<script>
+// Game rules: physics, collisions, scoring, lives and states. No DOM, canvas, clock or randomness.
+(function (root) {
+  'use strict';
+
+  const STEP = 1 / 60;
+  // Every tunable number. Speeds are px/s, gravity px/s², timers are frames (60 a second).
+  const TUNING = {
+    viewW: 960, viewH: 540, cameraLead: 384, arenaPan: 16,
+    gravity: 1800, run: 220, jump: 680, jumpCut: 220,
+    lives: 3, safe: 120,
+    shotCooldown: 12, shotSpeed: 700,
+    beetleSpeed: 70,
+    thistleEvery: 120, thistleFirst: 60, thistleRange: 600, seedFlight: 1.1, seedGravity: 900,
+    bossHp: 70, bossHop: 600, rockFlight: 1.0,
+    bossHopEvery: [110, 70], bossThrowEvery: [100, 60], // [calm, below half health]
+    score: { beetle: 100, thistle: 200, boss: 5000 },
+  };
+  const SIZE = { goat: [44, 52], beetle: [52, 34], thistle: [44, 70], boss: [150, 170] };
+  const HP = { beetle: 2, thistle: 3 };
+
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const solids = (level) => level.ground
+    .map(([x0, x1]) => ({ x: x0, y: level.spawn.y, w: x1 - x0, h: 400 }))
+    .concat(level.blocks);
+
+  function newGoat(x, feet) {
+    const [w, h] = SIZE.goat;
+    return { x, y: feet - h, w, h, vx: 0, vy: 0, facing: 1, onGround: true };
+  }
+
+  function newEnemy(e) {
+    const [w, h] = SIZE[e.kind];
+    const range = e.range || 0;
+    return {
+      kind: e.kind, x: e.x, y: e.y - h, w, h, hp: HP[e.kind], dir: -1,
+      spawnX: e.x, min: e.x - range, max: e.x + range, timer: TUNING.thistleFirst,
+    };
+  }
+
+  function newBoss(level, hp) {
+    const [w, h] = SIZE.boss;
+    return {
+      x: level.arena.x + level.arena.w - w - 80, y: level.spawn.y - h, w, h, vx: 0, vy: 0,
+      hp, maxHp: TUNING.bossHp, active: false, onGround: true, hops: 0,
+      hopTimer: TUNING.bossHopEvery[0], throwTimer: TUNING.bossThrowEvery[0],
+    };
+  }
+
+  function createGame(level) {
+    return {
+      level, status: 'title', events: [], lives: TUNING.lives, score: 0,
+      goat: newGoat(level.spawn.x, level.spawn.y),
+      camera: 0, checkpoint: -1, invuln: 0, cooldown: 0, jumpHeld: false,
+      shots: [], hazards: [], enemies: level.enemies.map(newEnemy),
+      boss: newBoss(level, TUNING.bossHp),
+    };
+  }
+
+  function pause(state) {
+    if (state.status !== 'playing') return;
+    state.status = 'paused';
+    state.events.push('paused');
+  }
+
+  // Turns elapsed seconds into whole steps; a long stall is capped, not replayed.
+  function advance(acc, elapsed) {
+    acc += Math.min(elapsed, 0.1);
+    let steps = 0;
+    while (acc >= STEP - 0.001) {
+      acc -= STEP;
+      steps++;
+    }
+    return { steps, acc };
+  }
+
+  function step(state, input) {
+    state.events = [];
+    const { status } = state;
+    if (input.start && (status === 'title' || status === 'won' || status === 'lost')) {
+      if (status !== 'title') Object.assign(state, createGame(state.level));
+      state.status = 'playing';
+      state.events.push('started');
+    } else if (input.pause && status === 'paused') {
+      state.status = 'playing';
+      state.events.push('resumed');
+    } else if (input.pause && status === 'playing') {
+      pause(state);
+    } else if (status === 'playing') {
+      update(state, input);
+    }
+    return state;
+  }
+
+  function update(state, input) {
+    if (state.invuln > 0) state.invuln--;
+    moveGoat(state, input);
+    shoot(state, input);
+    enterArena(state);
+    reachCheckpoints(state);
+    moveEnemies(state);
+    moveBoss(state);
+    moveShots(state);
+    if (state.status === 'playing') harm(state);
+  }
+
+  // Moves a body one step, resolving solids on each axis. Ledges only catch a falling body from above.
+  function moveBody(body, level, ledges) {
+    const walls = solids(level);
+    body.x += body.vx * STEP;
+    for (const s of walls) {
+      if (overlaps(body, s)) body.x = body.vx > 0 ? s.x - body.w : s.x + s.w;
+    }
+    const wasFeet = body.y + body.h;
+    body.vy += TUNING.gravity * STEP;
+    body.y += body.vy * STEP;
+    body.onGround = false;
+    for (const s of walls) {
+      if (!overlaps(body, s)) continue;
+      if (body.vy > 0) {
+        body.y = s.y - body.h;
+        body.onGround = true;
+      } else {
+        body.y = s.y + s.h;
+      }
+      body.vy = 0;
+    }
+    if (body.vy <= 0) return;
+    for (const l of ledges) {
+      const feet = body.y + body.h;
+      if (wasFeet <= l.y && feet >= l.y && body.x < l.x + l.w && body.x + body.w > l.x) {
+        body.y = l.y - body.h;
+        body.vy = 0;
+        body.onGround = true;
+      }
+    }
+  }
+
+  function moveGoat(state, input) {
+    const { goat, level } = state;
+    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    goat.vx = dir * TUNING.run;
+    if (dir) goat.facing = dir;
+    if (input.jump && !state.jumpHeld && goat.onGround) goat.vy = -TUNING.jump;
+    if (!input.jump && goat.vy < -TUNING.jumpCut) goat.vy = -TUNING.jumpCut;
+    state.jumpHeld = !!input.jump;
+    moveBody(goat, level, level.ledges);
+
+    const left = state.boss.active ? level.arena.x : state.camera;
+    goat.x = clamp(goat.x, left, level.width - goat.w);
+    if (state.boss.active) {
+      state.camera = Math.min(level.arena.x, state.camera + TUNING.arenaPan);
+    } else {
+      const ahead = Math.min(goat.x - TUNING.cameraLead, level.width - TUNING.viewW);
+      state.camera = Math.max(state.camera, ahead);
+    }
+  }
+
+  function shoot(state, input) {
+    if (state.cooldown > 0) state.cooldown--;
+    if (!input.shoot || state.cooldown > 0) return;
+    const g = state.goat;
+    state.shots.push({ x: g.facing > 0 ? g.x + g.w : g.x, y: g.y + g.h - 30, vx: g.facing * TUNING.shotSpeed });
+    state.cooldown = TUNING.shotCooldown;
+    state.events.push('shot');
+  }
+
+  function enterArena(state) {
+    const { boss, level } = state;
+    if (boss.active || state.goat.x < level.arena.x + 20) return;
+    boss.active = true;
+    state.events.push('bossArena');
+  }
+
+  function reachCheckpoints(state) {
+    state.level.checkpoints.forEach((x, i) => {
+      if (i > state.checkpoint && state.goat.x >= x) state.checkpoint = i;
+    });
+  }
+
+  const onScreen = (state, o) => o.x + o.w > state.camera - 60 && o.x < state.camera + TUNING.viewW + 60;
+
+  // A thrown object that lands on the target after `flight` seconds.
+  function lob(kind, from, to, flight, gravity, r) {
+    return {
+      kind, r, x: from.x, y: from.y, gravity,
+      vx: (to.x - from.x) / flight,
+      vy: (to.y - from.y) / flight - (gravity * flight) / 2,
+    };
+  }
+
+  const middle = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+  function moveEnemies(state) {
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !onScreen(state, e)) continue;
+      if (e.kind === 'beetle') {
+        if (e.max === e.min) continue;
+        e.x = clamp(e.x + e.dir * TUNING.beetleSpeed * STEP, e.min, e.max);
+        if (e.x === e.min || e.x === e.max) e.dir = -e.dir;
+      } else if (--e.timer <= 0) {
+        e.timer = TUNING.thistleEvery;
+        if (Math.abs(state.goat.x - e.x) > TUNING.thistleRange) continue;
+        const head = { x: e.x + e.w / 2, y: e.y + 12 };
+        state.hazards.push(lob('seed', head, middle(state.goat), TUNING.seedFlight, TUNING.seedGravity, 10));
+      }
+    }
+  }
+
+  function moveBoss(state) {
+    const { boss, level, goat } = state;
+    if (!boss.active || boss.hp <= 0) return;
+    const angry = boss.hp < boss.maxHp / 2 ? 1 : 0;
+    // It keeps to the right of the arena, so there is always room to stand on the left.
+    const lo = level.arena.x + 360;
+    const hi = level.arena.x + level.arena.w - boss.w - 20;
+    if (boss.onGround && --boss.hopTimer <= 0) {
+      boss.hopTimer = TUNING.bossHopEvery[angry];
+      const target = boss.hops++ % 2 ? hi : lo;
+      const airtime = (2 * TUNING.bossHop) / TUNING.gravity;
+      boss.vx = clamp((target - boss.x) / airtime, -300, 300);
+      boss.vy = -TUNING.bossHop;
+    }
+    moveBody(boss, level, []);
+    boss.x = clamp(boss.x, lo, hi);
+    if (boss.onGround) boss.vx = 0;
+    if (--boss.throwTimer <= 0) {
+      boss.throwTimer = TUNING.bossThrowEvery[angry];
+      const hand = { x: boss.x, y: boss.y + 30 };
+      state.hazards.push(lob('rock', hand, middle(goat), TUNING.rockFlight, TUNING.seedGravity, 20));
+      state.events.push('throw');
+    }
+  }
+
+  function moveShots(state) {
+    const walls = solids(state.level);
+    const { boss } = state;
+    state.shots = state.shots.filter((shot) => {
+      const from = shot.x;
+      shot.x += shot.vx * STEP;
+      // The box covers the whole path this step, so nothing is skipped over.
+      const path = { x: Math.min(from, shot.x) - 8, y: shot.y - 4, w: Math.abs(shot.x - from) + 16, h: 8 };
+      if (walls.some((s) => overlaps(path, s))) return false;
+      const enemy = state.enemies.find((e) => e.hp > 0 && overlaps(path, e));
+      if (enemy) {
+        if (--enemy.hp === 0) state.score += TUNING.score[enemy.kind];
+        return false;
+      }
+      if (boss.active && boss.hp > 0 && overlaps(path, boss)) {
+        if (--boss.hp === 0) win(state);
+        return false;
+      }
+      return shot.x > state.camera - 20 && shot.x < state.camera + TUNING.viewW + 20;
+    });
+
+    state.hazards = state.hazards.filter((h) => {
+      h.vy += (h.gravity || 0) * STEP;
+      h.x += h.vx * STEP;
+      h.y += h.vy * STEP;
+      const box = { x: h.x - h.r, y: h.y - h.r, w: h.r * 2, h: h.r * 2 };
+      return h.y < TUNING.viewH + 40 && !walls.some((s) => overlaps(box, s));
+    });
+  }
+
+  function win(state) {
+    state.score += TUNING.score.boss;
+    state.status = 'won';
+    state.hazards = [];
+    state.events.push('won');
+  }
+
+  function harm(state) {
+    const { goat, boss } = state;
+    if (goat.y > TUNING.viewH) return loseLife(state);
+    if (state.invuln > 0) return;
+    // Hazards are round; they are a little kinder than their box.
+    const hit = state.hazards.some((h) =>
+      overlaps(goat, { x: h.x - h.r * 0.8, y: h.y - h.r * 0.8, w: h.r * 1.6, h: h.r * 1.6 }))
+      || state.enemies.some((e) => e.hp > 0 && overlaps(goat, e))
+      || (boss.active && overlaps(goat, boss));
+    if (hit) loseLife(state);
+  }
+
+  function loseLife(state) {
+    const { level, boss } = state;
+    state.lives--;
+    if (state.lives <= 0) {
+      state.status = 'lost';
+      state.events.push('lost');
+      return;
+    }
+    const x = state.checkpoint < 0 ? level.spawn.x : level.checkpoints[state.checkpoint];
+    state.goat = newGoat(x, level.spawn.y);
+    state.camera = clamp(x - TUNING.cameraLead, 0, level.width - TUNING.viewW);
+    state.invuln = TUNING.safe;
+    state.shots = [];
+    state.hazards = [];
+    for (const e of state.enemies) Object.assign(e, { x: e.spawnX, dir: -1, timer: TUNING.thistleFirst });
+    state.boss = newBoss(level, boss.hp);
+    state.events.push('lifeLost');
+  }
+
+  const api = { TUNING, createGame, step, pause, advance };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.GoatLogic = api;
+})(this);
+
+// The one level: a mountain climb of 15 screens. y is where feet stand; the ground is at 440.
+(function (root) {
+  'use strict';
+
+  const beetle = (x, range = 90, y = 440) => ({ kind: 'beetle', x, y, range });
+  const thistle = (x, y = 440) => ({ kind: 'thistle', x, y });
+
+  const level = {
+    width: 14400,
+    spawn: { x: 80, y: 440 },
+    // Solid stretches; the gaps between them are pits.
+    ground: [
+      [0, 1500], [1600, 2700], [2820, 3700], [3810, 5500], [5620, 6300], [6430, 7400],
+      [7500, 8200], [8330, 10100], [10220, 11000], [11130, 11900], [12010, 12500], [12620, 14400],
+    ],
+    blocks: [
+      { x: 2100, y: 380, w: 120, h: 60 },
+      { x: 4800, y: 380, w: 80, h: 60 },
+      { x: 8800, y: 380, w: 160, h: 60 },
+      { x: 10600, y: 380, w: 100, h: 60 },
+    ],
+    // Thin ledges: jump up through them and land on top.
+    ledges: [
+      { x: 1150, y: 340, w: 220 },
+      { x: 3000, y: 340, w: 200 }, { x: 3260, y: 240, w: 180 },
+      { x: 5900, y: 340, w: 240 },
+      { x: 6700, y: 340, w: 180 }, { x: 6940, y: 240, w: 200 },
+      { x: 9600, y: 340, w: 220 },
+      { x: 11350, y: 340, w: 200 },
+      { x: 12800, y: 340, w: 220 },
+    ],
+    enemies: [
+      beetle(800), thistle(1230, 340), beetle(1900), beetle(2450),
+      thistle(3320, 240), beetle(3450), beetle(4100, 0), thistle(5400),
+      beetle(5900, 120), thistle(6000, 340), beetle(6800, 100), thistle(7020, 240), beetle(7750, 120),
+      thistle(8650), beetle(9700, 120), thistle(9680, 340), beetle(10400, 80), beetle(10850, 90),
+      thistle(11420, 340), beetle(11600, 110), thistle(12300), beetle(12760, 60), beetle(12960, 80),
+    ],
+    checkpoints: [4500, 9000, 13360],
+    arena: { x: 13440, w: 960 },
+  };
+
+  if (typeof module !== 'undefined') module.exports = level;
+  else root.GoatLevel = level;
+})(this);
+
+// Draws a game state and words its announcements. Never changes the state. All art is code.
+(function (root) {
+  'use strict';
+
+  const INK = '#14101c', PALE = '#fff8e6', GOLD = '#ffd766';
+  const W = 960, H = 540, G = 440;
+  let c;
+
+  function shape(pts, fill, lw) {
+    c.beginPath();
+    pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (lw !== 0) { c.strokeStyle = INK; c.lineWidth = lw || 4; c.lineJoin = 'round'; c.stroke(); }
+  }
+  function disc(x, y, rx, ry, fill, a0 = 0, a1 = Math.PI * 2) {
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, a0, a1);
+    c.fillStyle = fill; c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+  }
+  const box = (x, y, w, h, fill, lw) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill, lw);
+  function line(pts, color, w) {
+    c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+    c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.stroke();
+  }
+  function text(s, x, y, size, color = PALE, align = 'center') {
+    c.font = `bold ${size}px system-ui, sans-serif`; c.textAlign = align; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = size / 5; c.strokeStyle = INK; c.strokeText(s, x, y);
+    c.fillStyle = color; c.fillText(s, x, y);
+  }
+  // Characters are drawn standing with their feet at (x, y).
+  function at(x, y, sx, sy, fn) { c.save(); c.translate(x, y); c.scale(sx, sy); fn(); c.restore(); }
+
+  function goat(x, y, k, dir = 1, stride = 0) {
+    at(x, y, k * dir, k, () => {
+      [-24, -12, 8, 20].forEach((lx, i) => {
+        const lift = (i % 2 ? stride : -stride) > 0 ? 5 : 0;
+        box(lx, -20, 9, 20 - lift, '#e9dfc6', 3); box(lx, -6 - lift, 9, 6, '#3b3040', 3);
+      });
+      shape([[-30, -42], [-40, -54], [-28, -52]], '#f7efd9', 3);
+      disc(-3, -32, 30, 18, '#f7efd9');
+      shape([[14, -40], [20, -64], [36, -66], [50, -50], [46, -42], [30, -40], [22, -30]], '#f7efd9');
+      shape([[34, -42], [40, -26], [28, -40]], '#d8cbaa', 3);
+      shape([[18, -46], [30, -38], [22, -34], [6, -30], [14, -40]], '#d83a3a', 3);
+      c.beginPath(); c.moveTo(28, -64); c.bezierCurveTo(20, -90, -4, -84, 4, -62);
+      c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 13; c.stroke();
+      c.strokeStyle = '#c89a5a'; c.lineWidth = 7; c.stroke();
+      shape([[22, -60], [8, -56], [22, -52]], '#d8cbaa', 3);
+      box(36, -58, 5, 5, INK, 0);
+    });
+  }
+  // The beetle's eye is drawn on its left; dir 1 turns it to face right.
+  function beetle(x, y, dir) {
+    at(x, y, -dir, 1, () => {
+      [-20, -4, 12].forEach((lx) => line([[lx + 4, -8], [lx - 3, 0]], INK, 5));
+      [[-22, -26], [-8, -36], [8, -36], [22, -26]].forEach((p) =>
+        shape([[p[0] - 7, p[1] + 6], [p[0] * 1.3, p[1] - 14], [p[0] + 7, p[1] + 6]], '#e8d36a', 3));
+      disc(0, -10, 30, 28, '#7b3f8c', Math.PI, Math.PI * 2);
+      shape([[-30, -10], [30, -10], [24, -4], [-24, -4]], '#4d2659', 3);
+      disc(-30, -14, 10, 10, '#4d2659'); box(-36, -18, 5, 5, '#fff', 0);
+    });
+  }
+  function thistle(x, y) {
+    at(x, y, 0.9, 0.9, () => {
+      line([[0, 0], [0, -34]], INK, 12); line([[0, 0], [0, -34]], '#3f9a5a', 6);
+      shape([[0, -8], [-28, -20], [-16, -14], [-26, -4]], '#3f9a5a', 3);
+      shape([[0, -8], [28, -20], [16, -14], [26, -4]], '#3f9a5a', 3);
+      const spikes = [];
+      for (let i = 0; i < 18; i++) {
+        const a = (i * Math.PI) / 9, r = i % 2 ? 19 : 32;
+        spikes.push([Math.cos(a) * r, -52 + Math.sin(a) * r]);
+      }
+      shape(spikes, '#e2609a');
+      disc(-6, -52, 9, 11, INK); box(-12, -68, 6, 6, '#fff', 2); box(6, -66, 6, 6, '#fff', 2);
+    });
+  }
+  function seed(x, y) {
+    at(x, y, 0.8, 0.8, () => {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        line([[0, 0], [Math.cos(a) * 15, Math.sin(a) * 15]], INK, 4);
+      }
+      disc(0, 0, 8, 8, '#b8e04a');
+    });
+  }
+  function bolt(x, y, dir) {
+    at(x, y, dir, 1, () => {
+      line([[-30, 0], [-18, 0]], PALE, 3);
+      shape([[-14, 0], [-2, -7], [18, 0], [-2, 7]], '#ffd23f', 3);
+    });
+  }
+  function rock(x, y, dir) {
+    at(x, y, -dir, 1, () => {
+      [-12, 0, 12].forEach((dy) => line([[26, dy], [44, dy]], PALE, 3));
+      shape([[-20, -6], [-8, -22], [6, -14], [20, -18], [18, 4], [24, 14], [2, 22], [-18, 14]], '#a98c6c');
+      line([[-8, -6], [4, 4], [0, 14]], INK, 3);
+    });
+  }
+  function golem(x, y, angry) {
+    at(x, y, 0.78, 0.78, () => {
+      shape([[-62, 0], [-56, -48], [-20, -56], [-14, 0]], '#7d7389');
+      shape([[14, 0], [20, -56], [58, -46], [64, 0]], '#7d7389');
+      shape([[-70, -52], [-82, -120], [-40, -164], [46, -160], [82, -112], [64, -48], [0, -36]], '#958aa0', 5);
+      shape([[-78, -130], [-124, -106], [-128, -52], [-90, -40], [-80, -74], [-94, -86]], '#7d7389');
+      shape([[78, -130], [118, -110], [130, -56], [94, -42], [80, -78]], '#7d7389');
+      shape([[-44, -156], [-48, -202], [-12, -220], [30, -208], [36, -160]], '#a99eb4', 5);
+      line([[-10, -130], [8, -106], [-6, -86], [12, -62]], INK, 4);
+      const t = angry ? 8 : 0;
+      shape([[-36, -190 - t / 2], [-18, -190 + t], [-18, -178 + t], [-36, -178]], '#ffb020', 3);
+      shape([[2, -190 + t], [20, -190 - t / 2], [20, -178], [2, -178 + t]], '#ffb020', 3);
+      line([[-30, -166], [-18, -172], [-6, -166], [6, -172], [16, -166]], INK, 4);
+    });
+  }
+
+  function sky(camera) {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2b3566'); g.addColorStop(1, '#e79a78');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    disc(890, 180, 34, 34, '#ffe9a8');
+    // Two ranges of peaks, the nearer one scrolling faster. Peaks alternate in height.
+    [[0.1, 250, '#5b5788', 340], [0.25, 330, '#3e3f68', 260]].forEach(([speed, top, fill, span]) => {
+      const shift = camera * speed, first = Math.floor(shift / span) - 1;
+      for (let i = first; i < first + Math.ceil(W / span) + 3; i++) {
+        const x = i * span - shift, y = top - (i % 2 ? 60 : 0);
+        shape([[x - 80, H], [x + span / 2, y], [x + span + 80, H]], fill, 0);
+        shape([[x + span / 2 - 40, y + 46], [x + span / 2, y], [x + span / 2 + 40, y + 46],
+          [x + span / 2 + 12, y + 36], [x + span / 2 - 10, y + 50]], '#dfe2f5', 0);
+      }
+    });
+  }
+
+  const visible = (camera, x, w) => x + w > camera - 140 && x < camera + W + 140;
+
+  // A stretch of ground, drawn only where it meets the screen.
+  function ground(camera, x0, x1) {
+    const a = Math.max(x0, camera - 80), b = Math.min(x1, camera + W + 80);
+    if (a >= b) return;
+    box(a, G, b - a, H - G + 8, '#6b4a3a', 5);
+    box(a, G, b - a, 16, '#78b450', 4);
+    for (let x = x0 + 30 + Math.max(0, Math.floor((a - x0 - 30) / 74)) * 74; x < Math.min(x1 - 30, b); x += 74) {
+      shape([[x, G + 44], [x + 16, G + 34], [x + 28, G + 50], [x + 8, G + 56]], '#8a6450', 3);
+    }
+  }
+  function pit(x0, x1) {
+    box(x0, G, x1 - x0, H - G + 8, INK, 0);
+    const n = Math.floor((x1 - x0) / 26), w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) shape([[x0 + i * w, H], [x0 + (i + 0.5) * w, H - 40], [x0 + (i + 1) * w, H]], '#c9c5d6', 3);
+    [x0 - 30, x1].forEach((e) => {
+      box(e, G, 30, 16, '#ffd23f', 3);
+      [4, 18].forEach((d) => shape([[e + d, G + 16], [e + d + 8, G], [e + d + 14, G], [e + d + 6, G + 16]], INK, 0));
+    });
+  }
+  function flag(x, up) {
+    line([[x, G], [x, G - 100]], INK, 9); line([[x, G], [x, G - 100]], '#d8cbaa', 4);
+    const y = up ? G - 100 : G - 40;
+    shape([[x, y], [x + 46, y + 14], [x, y + 28]], up ? '#4fd1c5' : '#8b8799');
+  }
+
+  function world(state) {
+    const { level, camera, goat: g, boss } = state;
+    sky(camera);
+    c.save();
+    c.translate(-Math.round(camera), 0);
+    for (const [x0, x1] of level.ground) ground(camera, x0, x1);
+    // Pits go on after the ground, so their warning edges are not painted over.
+    level.ground.slice(1).forEach(([x], i) => {
+      const from = level.ground[i][1];
+      if (visible(camera, from, x - from)) pit(from, x);
+    });
+    for (const b of level.blocks) {
+      if (visible(camera, b.x, b.w)) { box(b.x, b.y, b.w, b.h, '#8d8598'); box(b.x, b.y, b.w, 10, '#c9c5d6', 3); }
+    }
+    for (const l of level.ledges) {
+      if (visible(camera, l.x, l.w)) { box(l.x, l.y, l.w, 20, '#8a6450'); box(l.x, l.y, l.w, 8, '#78b450', 3); }
+    }
+    level.checkpoints.forEach((x, i) => visible(camera, x, 50) && flag(x, i <= state.checkpoint));
+    if (boss.active) {
+      const x = level.arena.x;
+      box(x - 6, 150, 40, 290, '#5d5470', 5);
+      [200, 260, 320, 380].forEach((y) => line([[x, y], [x + 32, y]], INK, 4));
+    }
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !visible(camera, e.x, e.w)) continue;
+      if (e.kind === 'beetle') beetle(e.x + e.w / 2, e.y + e.h, e.dir);
+      else thistle(e.x + e.w / 2, e.y + e.h);
+    }
+    if (boss.hp > 0 && visible(camera, boss.x, boss.w)) {
+      golem(boss.x + boss.w / 2, boss.y + boss.h, boss.hp < boss.maxHp / 2);
+    }
+    const stride = g.onGround && g.vx ? Math.sin(g.x / 14) : 0;
+    goat(g.x + g.w / 2 - 4 * g.facing, g.y + g.h, 0.8, g.facing, stride);
+    if (state.invuln > 0) {
+      c.setLineDash([12, 9]); c.beginPath(); c.arc(g.x + g.w / 2, g.y + g.h / 2, 46, 0, Math.PI * 2);
+      c.strokeStyle = PALE; c.lineWidth = 5; c.stroke(); c.setLineDash([]);
+      // Kept clear of the left edge, where the first spawn point is.
+      text('Safe for 2 seconds', Math.max(g.x + g.w / 2, camera + 150), g.y - 40, 28);
+    }
+    for (const s of state.shots) bolt(s.x, s.y, Math.sign(s.vx));
+    for (const h of state.hazards) {
+      if (h.kind === 'seed') seed(h.x, h.y);
+      else rock(h.x, h.y, Math.sign(h.vx) || -1);
+    }
+    c.restore();
+  }
+
+  const points = (n) => n.toLocaleString('en-US');
+
+  function hud(state) {
+    box(12, 12, 250, 54, 'rgba(20,16,28,.82)', 0);
+    text('LIVES', 26, 40, 26, PALE, 'left');
+    for (let i = 0; i < 3; i++) {
+      if (i < state.lives) goat(134 + i * 46, 60, 0.46);
+      else {
+        line([[122 + i * 46, 28], [146 + i * 46, 52]], '#c3c8da', 5);
+        line([[146 + i * 46, 28], [122 + i * 46, 52]], '#c3c8da', 5);
+      }
+    }
+    box(698, 12, 250, 54, 'rgba(20,16,28,.82)', 0);
+    text(`SCORE ${points(state.score)}`, 932, 40, 28, PALE, 'right');
+    const { boss } = state;
+    if (boss.active) {
+      const share = boss.hp / boss.maxHp;
+      box(230, 76, 500, 62, 'rgba(20,16,28,.82)', 0);
+      text(share < 0.5 ? 'GRUMBLECRAG · ANGRY' : 'GRUMBLECRAG', 480, 94, 24);
+      box(250, 112, 460, 16, '#3a3450', 3);
+      if (share > 0) box(250, 112, 460 * share, 16, '#ff6b4a', 3);
+      line([[480, 107], [480, 133]], PALE, 4);
+    }
+  }
+
+  const dim = (a) => { c.fillStyle = `rgba(14,11,24,${a})`; c.fillRect(0, 0, W, H); };
+  function controls(y) {
+    box(150, y - 30, 660, 160, 'rgba(20,16,28,.85)', 0);
+    [['Move', '← →  or  A D'], ['Jump', '↑  or  W'], ['Shoot', 'Space  or  J'], ['Pause', 'P  or  Esc']].forEach((r, i) => {
+      text(r[0], 320, y + i * 34, 28, GOLD, 'left');
+      text(r[1], 460, y + i * 34, 28, PALE, 'left');
+    });
+  }
+
+  function best(state, x, y) {
+    if (state.best > 0) text(`Best score ${points(state.best)}`, x, y, 32, GOLD);
+  }
+
+  const screens = {
+    title(state) {
+      sky(0); ground(0, -10, 970); goat(72, G, 1.2); thistle(890, G); beetle(800, G, -1);
+      text('GOAT RUN', 480, 100, 96, GOLD);
+      text('Climb the mountain. Topple Grumblecrag.', 480, 180, 30);
+      controls(255);
+      best(state, 480, 418);
+      text('Press Enter', 480, 486, 44);
+    },
+    playing(state) { world(state); hud(state); },
+    paused(state) {
+      world(state); hud(state); dim(0.7);
+      text('PAUSED', 480, 140, 80, GOLD); controls(240);
+      text('Press P or Esc to resume', 480, 450, 34);
+    },
+    won(state) {
+      sky(300); ground(0, -10, 970);
+      [[640, 0, 1.4], [710, 0, 1.9], [780, 0, 1.2], [700, -40, 1.3]].forEach((r) =>
+        at(r[0], G - 24 + r[1], r[2], r[2], () => shape([[-22, 12], [-18, -14], [4, -20], [22, -6], [18, 14]], '#958aa0', 3)));
+      goat(705, 362, 1.4, -1); flag(850, true);
+      text('SUMMIT REACHED!', 480, 130, 68, GOLD);
+      text(`Final score ${points(state.score)}`, 360, 230, 40);
+      best(state, 360, 282);
+      text('Press Enter to play again', 360, 344, 34);
+    },
+    lost(state) {
+      world(state); dim(0.78);
+      text('OUT OF LIVES', 480, 170, 76, '#ff9b85');
+      text(`Final score ${points(state.score)}`, 480, 280, 40);
+      best(state, 480, 332);
+      text('Press Enter to try again', 480, 400, 34);
+    },
+  };
+
+  function draw(context, state) {
+    c = context;
+    screens[state.status](state);
+  }
+
+  // What the live region says for a game event, or null to stay quiet.
+  function announce(event, state) {
+    const score = points(state.score);
+    const words = {
+      started: 'Game started.',
+      paused: 'Paused.',
+      resumed: 'Resumed.',
+      lifeLost: `Life lost. ${state.lives} ${state.lives === 1 ? 'life' : 'lives'} left.`,
+      bossArena: 'Boss arena. Grumblecrag appears.',
+      won: `You won. Final score ${score}. Press Enter to play again.`,
+      lost: `Game over. Final score ${score}. Press Enter to try again.`,
+    };
+    return words[event] || null;
+  }
+
+  const api = { draw, announce };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.GoatRender = api;
+})(this);
+
+(function () {
+  document.querySelectorAll('canvas[data-state]').forEach(function (el) {
+    var set = JSON.parse(el.dataset.state);
+    var state = Object.assign(window.GoatLogic.createGame(window.GoatLevel), set);
+    if (set.status === 'playing' || set.status === 'lost') { state.camera = 700; state.goat.x = 960; state.lives = set.status === 'lost' ? 0 : 3; }
+    window.GoatRender.draw(el.getContext('2d'), state);
+  });
+})();
+</script>
+</body>
+</html>

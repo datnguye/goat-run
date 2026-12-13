@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goat Run</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAy0lEQVR42mNgGAWjYBSMgqEARARk/uPCdLH4xulVcNyVEoDCpplDkC1GtgjdUTAHUdURMAtgFuMKGWyhQXXfoxsK4v//8QyMkUODqlGBK5GBLb9kjxfTzCHEWA7CyCFHtkPwWQizABYNyFGBHCXociQ5AD048VkAxkjqwWxkOSSHkBwC2KIBw3ICGJZoSXYAem5AjldSHUGyA5Atfz6rAoyRsySyw/ClBbKLbWTL8aVobEU1sqNwlSUkZz9S1aNH22h1PgpGwSgY1AAAbT4XL+cHqi4AAAAASUVORK5CYII=">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="stage">
+  <h1 class="hidden">Goat Run</h1>
+  <canvas id="game" width="960" height="540" role="application" tabindex="0"
+    aria-label="Goat Run game. Move with the left and right arrows or A and D, jump with up or W and again in mid-air, dash with Shift or K, throw with Space or J, pause with P or Escape, mute or unmute the sound with M. Press Enter to start. On a touch screen, use the on-screen buttons, or tap the picture to start and resume."></canvas>
+  <div id="touch" hidden>
+    <button type="button" data-action="pause">Start</button>
+    <button type="button" data-action="mute">Sound on</button>
+    <button type="button" data-action="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3v18L4 12z"/></svg></button>
+    <button type="button" data-action="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l13-9z"/></svg></button>
+    <button type="button" data-action="jump">Jump</button>
+    <button type="button" data-action="shoot">Throw</button>
+    <button type="button" data-action="dash">Dash</button>
+    <p id="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="8" height="13" rx="1.5"/><path d="M10 4a10 10 0 0 1 10 10M17 12l3 3 3-3"/></svg>Rotate for a bigger picture</p>
+  </div>
+  <div id="share" hidden>
+    <p id="result" tabindex="0"></p>
+    <button id="copy" type="button">Share result</button>
+    <p id="message" role="status"></p>
+  </div>
+  </div>
+  <p id="live" class="hidden" role="status" aria-live="polite">Goat Run. Press Enter to start.</p>
+  <noscript>Goat Run needs JavaScript.</noscript>
+</main>
+<script src="src/logic.js"></script>
+<script src="src/level.js"></script>
+<script src="src/input.js"></script>
+<script src="src/touch.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/music.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
